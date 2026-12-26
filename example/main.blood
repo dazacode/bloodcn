@@ -1,0 +1,39 @@
+/// The smallest shadcn-for-Blood app: a card, a button and a dialog, in the Blood theme.
+namespace example
+
+enum Msg { Open, Close, Confirm }
+
+struct State {
+    open: bool = false
+    confirmed: u64 = 0
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Open => s.open = true
+        .Close => s.open = false
+        .Confirm => { s.confirmed += 1; s.open = false }
+    }
+    move cmds
+}
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let t = shadcn.theme(.Blood, true)
+    let bg = v.style(ui.Style { bg: .Some(t.background), pad: ui.Insets.all(32.0) })
+    v.stack("root", ui.Box { style: bg, w: .Fill, h: .Fill }) { mut v =>
+        v.col("narrow", ui.Box { w: .Fixed { pt: 360.0 }, h: .Hug }) { mut v => shadcn.card(mut v, "card", t) { mut v =>
+            shadcn.card_header(mut v, "head", "Delete project", "This cannot be undone.", t)
+            shadcn.card_content(mut v, "body") { mut v =>
+                shadcn.button(mut v, "delete", "Delete", shadcn.ButtonProps { variant: .Destructive }, t, .Open)
+            }
+        } }
+        shadcn.alert_dialog(mut v, "confirm", s.open, t, .Close) { mut v =>
+            shadcn.dialog_header(mut v, "head", "Are you absolutely sure?", "This permanently deletes the project.", t)
+            shadcn.alert_dialog_footer(mut v, "foot", "Cancel", "Continue", true, t, Msg.Close, Msg.Confirm)
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } { ui.run("shadcn/ui for Blood", 640.0, 420.0, State {}, draw, on) }
+}

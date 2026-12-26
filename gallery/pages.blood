@@ -1,0 +1,740 @@
+/// The gallery pages. Each tile mirrors a shadcn docs example.
+namespace gallery
+
+pub const FRUITS: [str; 5] = ["Apple", "Banana", "Blueberry", "Grapes", "Pineapple"]
+pub const FRAMEWORKS: [shadcn.CommandItem; 6] = [
+    shadcn.CommandItem { label: "Blood UI" }
+    shadcn.CommandItem { label: "Next.js" }
+    shadcn.CommandItem { label: "SvelteKit" }
+    shadcn.CommandItem { label: "Nuxt.js" }
+    shadcn.CommandItem { label: "Remix" }
+    shadcn.CommandItem { label: "Astro" }
+]
+pub const COMMANDS: [shadcn.CommandItem; 8] = [
+    shadcn.CommandItem { group: "Suggestions", label: "Calendar", icon: "calendar" }
+    shadcn.CommandItem { group: "Suggestions", label: "Search Emoji", icon: "face.smiling" }
+    shadcn.CommandItem { group: "Suggestions", label: "Calculator", icon: "plus.forwardslash.minus", disabled: true }
+    shadcn.CommandItem { group: "Settings", label: "Profile", icon: "person", shortcut: "⌘P" }
+    shadcn.CommandItem { group: "Settings", label: "Billing", icon: "creditcard", shortcut: "⌘B" }
+    shadcn.CommandItem { group: "Settings", label: "Settings", icon: "gearshape", shortcut: "⌘S" }
+    shadcn.CommandItem { group: "Blood", label: "blood check", icon: "checkmark.seal" }
+    shadcn.CommandItem { group: "Blood", label: "blood build --wasm", icon: "shippingbox" }
+]
+pub const MENUS: [str; 4] = ["File", "Edit", "View", "Profiles"]
+pub const NAV_ITEMS: [shadcn.NavItem; 3] = [
+    shadcn.NavItem { label: "Getting started", has_content: true, width: 400.0 }
+    shadcn.NavItem { label: "Components", has_content: true, width: 480.0 }
+    shadcn.NavItem { label: "Docs" }
+]
+pub const INVOICES: [str; 15] = [
+    "INV001", "Paid", "$250.00", "INV002", "Pending", "$150.00", "INV003", "Unpaid", "$350.00",
+    "INV004", "Paid", "$450.00", "INV005", "Paid", "$550.00"
+]
+pub const MONTHS6: [str; 6] = ["January", "February", "March", "April", "May", "June"]
+pub const DESKTOP_MOBILE: [f32; 12] = [186.0, 305.0, 237.0, 73.0, 209.0, 214.0, 80.0, 200.0, 120.0, 190.0, 130.0, 140.0]
+pub const TAGS: [str; 12] = ["v1.2.0-beta.50", "v1.2.0-beta.49", "v1.2.0-beta.48", "v1.2.0-beta.47", "v1.2.0-beta.46", "v1.2.0-beta.45", "v1.2.0-beta.44", "v1.2.0-beta.43", "v1.2.0-beta.42", "v1.2.0-beta.41", "v1.2.0-beta.40", "v1.2.0-beta.39"]
+
+// ---------------------------------------------------------------- Overview
+
+pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "shadcn/ui for Blood", "Beautifully designed components, rebuilt natively for Blood: one binary, no DOM, no runtime, tested headless.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "buttons", "Button", "Six variants, eight sizes.", t) { mut v =>
+                v.col("rows", ui.Box { gap: 12.0 }) { mut v =>
+                    v.row("variants", ui.Box { gap: 8.0 }) { mut v =>
+                        shadcn.button(mut v, "default", "Button", shadcn.ButtonProps {}, t, .Click)
+                        shadcn.button(mut v, "secondary", "Secondary", shadcn.ButtonProps { variant: .Secondary }, t, .Click)
+                        shadcn.button(mut v, "destructive", "Destructive", shadcn.ButtonProps { variant: .Destructive }, t, .Click)
+                    }
+                    v.row("variants2", ui.Box { gap: 8.0 }) { mut v =>
+                        shadcn.button(mut v, "outline", "Outline", shadcn.ButtonProps { variant: .Outline }, t, .Click)
+                        shadcn.button(mut v, "ghost", "Ghost", shadcn.ButtonProps { variant: .Ghost }, t, .Click)
+                        shadcn.button(mut v, "link", "Link", shadcn.ButtonProps { variant: .Link }, t, .Click)
+                    }
+                    v.row("sizes", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        shadcn.button(mut v, "xs", "Extra small", shadcn.ButtonProps { variant: .Outline, size: .Xs }, t, .Click)
+                        shadcn.button(mut v, "sm", "Small", shadcn.ButtonProps { variant: .Outline, size: .Sm }, t, .Click)
+                        shadcn.button(mut v, "lg", "Large", shadcn.ButtonProps { variant: .Outline, size: .Lg }, t, .Click)
+                    }
+                    v.row("icons", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        shadcn.button(mut v, "mail", "Login with Email", shadcn.ButtonProps { icon: "envelope" }, t, .Click)
+                        shadcn.button(mut v, "up", "Upload", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "arrow.up" }, t, .Click)
+                        shadcn.button(mut v, "wait", "Please wait", shadcn.ButtonProps { variant: .Secondary, disabled: true }, t, .Nop)
+                    }
+                }
+            }
+            demo(mut v, "badges", "Badge", "Status labels.", t) { mut v =>
+                v.row("row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    shadcn.badge(mut v, "default", "Badge", .Default, t)
+                    shadcn.badge(mut v, "secondary", "Secondary", .Secondary, t)
+                    shadcn.badge(mut v, "destructive", "Destructive", .Destructive, t)
+                    shadcn.badge(mut v, "outline", "Outline", .Outline, t)
+                    shadcn.badge_icon(mut v, "verified", "Verified", "checkmark.seal.fill", .Secondary, t)
+                }
+            }
+            demo(mut v, "kbd", "Kbd", "Keyboard input.", t) { mut v =>
+                v.row("row", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+                    shadcn.kbd_group(mut v, "group") { mut v =>
+                        shadcn.kbd(mut v, "cmd", "⌘", t)
+                        shadcn.kbd(mut v, "shift", "⇧", t)
+                        shadcn.kbd(mut v, "k", "K", t)
+                    }
+                    shadcn.muted(mut v, "hint", "opens the command palette", t)
+                }
+            }
+            demo(mut v, "avatars", "Avatar", "Initials and stacked groups.", t) { mut v =>
+                v.row("row", ui.Box { gap: 16.0, align: .Center }) { mut v =>
+                    shadcn.avatar(mut v, "one", "CN", 32.0, t)
+                    let team: [str; 4] = ["LR", "ER", "SO", "+3"]
+                    shadcn.avatar_group(mut v, "group", team, 32.0, t)
+                }
+            }
+        } else if c == 1 {
+            shadcn.card(mut v, "login", t) { mut v =>
+                shadcn.card_header_action(mut v, "header", "Login to your account", "Enter your email below to login to your account", t) { mut v =>
+                    shadcn.button(mut v, "signup", "Sign Up", shadcn.ButtonProps { variant: .Link }, t, .Click)
+                }
+                shadcn.card_content(mut v, "content") { mut v =>
+                    v.col("fields", ui.Box { gap: 24.0 }) { mut v =>
+                        shadcn.form_item(mut v, "email", "Email", "", "", t) { mut v =>
+                            shadcn.input(mut v, "input", "Email", s.email, shadcn.InputProps { placeholder: "m@example.com" }, t, set_email)
+                        }
+                        shadcn.form_item(mut v, "password", "Password", "", "", t) { mut v =>
+                            shadcn.input(mut v, "input", "Password", "", shadcn.InputProps { placeholder: "••••••••" }, t, set_search)
+                        }
+                    }
+                }
+                shadcn.card_footer_col(mut v, "footer") { mut v =>
+                    shadcn.button(mut v, "login", "Login", shadcn.ButtonProps { full: true }, t, .Toast(0))
+                    shadcn.button(mut v, "google", "Login with Google", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Click)
+                }
+            }
+            demo(mut v, "alerts", "Alert", "Callouts for user attention.", t) { mut v =>
+                v.col("list", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.alert(mut v, "ok", .Default, "checkmark.circle", "Success! Your changes have been saved", "This is an alert with icon, title and description.", t)
+                    shadcn.alert(mut v, "err", .Destructive, "exclamationmark.circle", "Unable to process your payment.", "Please verify your billing information and try again.", t)
+                }
+            }
+        } else {
+            demo(mut v, "typography", "Typography", "Headings, body, quotes and code.", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.h3(mut v, "h3", "The Joke Tax Chronicles", t)
+                    shadcn.p(mut v, "p", "Once upon a time, in a far-off land, there was a very lazy king who spent all day lounging on his throne.", t)
+                    shadcn.blockquote(mut v, "quote", "\"After all,\" he said, \"everyone enjoys a good joke, so it's only fair that they should pay for the privilege.\"", t)
+                    v.row("code", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                        shadcn.small(mut v, "lead", "Install with", t)
+                        shadcn.inline_code(mut v, "cmd", "blood pkg add shadcn", t)
+                    }
+                }
+            }
+            demo(mut v, "loading", "Skeleton, Spinner, Progress", "Placeholders while data loads.", t) { mut v =>
+                v.col("body", ui.Box { gap: 16.0 }) { mut v =>
+                    v.row("skel", ui.Box { gap: 16.0, align: .Center }) { mut v =>
+                        shadcn.skeleton_round(mut v, "avatar", .Fixed { pt: 48.0 }, .Fixed { pt: 48.0 }, true, t)
+                        v.col("lines", ui.Box { gap: 8.0 }) { mut v =>
+                            shadcn.skeleton(mut v, "a", .Fixed { pt: 200.0 }, .Fixed { pt: 16.0 }, t)
+                            shadcn.skeleton(mut v, "b", .Fixed { pt: 150.0 }, .Fixed { pt: 16.0 }, t)
+                        }
+                    }
+                    v.row("spin", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+                        shadcn.spinner(mut v, "spinner", t)
+                        shadcn.muted(mut v, "label", "Processing payment...", t)
+                    }
+                    shadcn.progress(mut v, "progress", s.volume, t)
+                }
+            }
+            demo(mut v, "items", "Item", "Rows for lists and settings.", t) { mut v =>
+                shadcn.item_group(mut v, "group") { mut v =>
+                    shadcn.item(mut v, "basic", .Outline, .Default, t) { mut v =>
+                        shadcn.item_content(mut v, "content", "Basic Item", "A simple item with title and description.", t)
+                        shadcn.item_actions(mut v, "actions") { mut v =>
+                            shadcn.button(mut v, "action", "Action", shadcn.ButtonProps { variant: .Outline, size: .Sm }, t, .Click)
+                        }
+                    }
+                    shadcn.item_link(mut v, "verified", .Outline, .Sm, t, .Click) { mut v =>
+                        shadcn.item_media(mut v, "media", "checkmark.seal", t)
+                        shadcn.item_content(mut v, "content", "Your profile has been verified.", "", t)
+                        shadcn.icon(mut v, "chevron", "chevron.right", 16.0, t.muted_foreground)
+                    }
+                }
+            }
+            shadcn.empty(mut v, "empty", "folder", "No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", true, t) { mut v =>
+                v.row("actions", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+                    shadcn.button(mut v, "create", "Create Project", shadcn.ButtonProps {}, t, .Click)
+                    shadcn.button(mut v, "import", "Import Project", shadcn.ButtonProps { variant: .Outline }, t, .Click)
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Forms
+
+pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Forms", "Inputs, choices and fields. Every control is keyboard reachable and described for assistive tech.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "fieldset", "Field", "Labels, descriptions and errors.", t) { mut v =>
+                shadcn.field_set(mut v, "set", "Payment Method", "All transactions are secure and encrypted", t) { mut v =>
+                    shadcn.field_group(mut v, "group") { mut v =>
+                        shadcn.form_item(mut v, "name", "Name on Card", "", "", t) { mut v =>
+                            shadcn.input(mut v, "input", "Name on Card", s.search, shadcn.InputProps { placeholder: "Evil Rabbit" }, t, set_search)
+                        }
+                        shadcn.form_item(mut v, "email", "Email", "We'll never share your email.", if s.email.len() > 0 && !s.email.contains("@") { "Enter a valid email address." } else { "" }, t) { mut v =>
+                            shadcn.input(mut v, "input", "Email", s.email, shadcn.InputProps { placeholder: "m@example.com", invalid: s.email.len() > 0 && !s.email.contains("@") }, t, set_email)
+                        }
+                        shadcn.field_separator(mut v, "or", "Or", t)
+                        shadcn.checkbox_with(mut v, "same", "Same as shipping address", "", bit(s.checks, 3), false, t, .Check(3))
+                    }
+                }
+            }
+            demo(mut v, "input_group", "Input Group", "Addons around an input.", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.input_group(mut v, "search", t) { mut v =>
+                        shadcn.input_group_icon(mut v, "icon", "magnifyingglass", t)
+                        shadcn.input_group_input(mut v, "input", "Search", s.search, "Search...", t, set_search)
+                        shadcn.input_group_text(mut v, "count", "12 results", t)
+                    }
+                    shadcn.input_group(mut v, "url", t) { mut v =>
+                        shadcn.input_group_text(mut v, "proto", "https://", t)
+                        shadcn.input_group_input(mut v, "input", "URL", "", "example.com", t, set_search)
+                        shadcn.input_group_button(mut v, "copy", "Copy", "doc.on.doc", t, .Toast(1))
+                    }
+                }
+            }
+            demo(mut v, "textarea", "Textarea", "Multi-line text with a shared document.", t) { mut v =>
+                if s.notes is .Some(n) { shadcn.textarea(mut v, "bio", "Bio", n, 96.0, t) }
+            }
+        } else if c == 1 {
+            demo(mut v, "checks", "Checkbox", "", t) { mut v =>
+                v.col("list", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.checkbox(mut v, "terms", "Accept terms and conditions", bit(s.checks, 0), t, .Check(0))
+                    shadcn.checkbox_with(mut v, "notify", "Enable notifications", "You can enable or disable notifications at any time.", bit(s.checks, 1), false, t, .Check(1))
+                    shadcn.checkbox_with(mut v, "locked", "Disabled", "", bit(s.checks, 2), true, t, .Nop)
+                }
+            }
+            demo(mut v, "switches", "Switch", "", t) { mut v =>
+                v.col("list", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.switch(mut v, "airplane", "Airplane Mode", bit(s.switches, 0), t, .Switch(0))
+                    shadcn.switch_sized(mut v, "small", "Small switch", bit(s.switches, 1), .Sm, t, .Switch(1))
+                }
+            }
+            demo(mut v, "radio", "Radio Group", "", t) { mut v =>
+                let opts: [str; 3] = ["Default", "Comfortable", "Compact"]
+                shadcn.radio_group(mut v, "density", opts, s.radio, t, { i => .Radio(i) })
+            }
+            demo(mut v, "slider", "Slider", "Drag, or use the arrow keys.", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.slider(mut v, "volume", "Volume", s.volume, shadcn.SliderProps { min: 0.0, max: 100.0, step: 1.0 }, t, { x => .Volume(x) })
+                    shadcn.muted(mut v, "value", "Volume: ${s.volume.round().to_i64()}%", t)
+                }
+            }
+            demo(mut v, "toggles", "Toggle, Toggle Group", "", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    v.row("singles", ui.Box { gap: 8.0 }) { mut v =>
+                        shadcn.toggle(mut v, "bold", "Bold", bit(s.pressed, 0), shadcn.ToggleProps { icon: "bold" }, t, .Press(0))
+                        shadcn.toggle(mut v, "italic", "Italic", bit(s.pressed, 1), shadcn.ToggleProps { icon: "italic", variant: .Outline }, t, .Press(1))
+                        shadcn.toggle(mut v, "under", "Underline", bit(s.pressed, 2), shadcn.ToggleProps { icon: "underline" }, t, .Press(2))
+                    }
+                    let syms: [str; 3] = ["text.alignleft", "text.aligncenter", "text.alignright"]
+                    let labels: [str; 3] = ["Align left", "Align center", "Align right"]
+                    shadcn.toggle_group(mut v, "align", syms, labels, s.align, true, t, { i => .Align(i) })
+                }
+            }
+        } else {
+            demo(mut v, "select", "Select", "", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.select(mut v, "fruit", "Select a fruit", FRUITS, s.fruit, s.open == SELECT, shadcn.SelectProps {}, t, .Open(SELECT), { i => .Fruit(i) })
+                    shadcn.native_select(mut v, "native", FRUITS, if s.fruit is .Some(f) { f } else { 0 }, s.open == NATIVE, 180.0, t, .Open(NATIVE), { i => .Fruit(i) })
+                }
+            }
+            demo(mut v, "combobox", "Combobox", "Searchable select built on Command.", t) { mut v =>
+                shadcn.combobox(mut v, "framework", "Select framework...", FRAMEWORKS, s.framework, s.open == COMBO, s.query, s.hl, 220.0, t, .Open(COMBO), set_query, { d => .Nav(d) }, { i => .Framework(i) })
+            }
+            demo(mut v, "otp", "Input OTP", "One-time codes.", t) { mut v =>
+                v.col("body", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.input_otp(mut v, "code", "One-time password", s.otp, 6, 3, t, set_otp)
+                    shadcn.muted(mut v, "hint", "Enter the 6-digit code sent to your phone.", t)
+                }
+            }
+            demo(mut v, "button_group", "Button Group", "", t) { mut v =>
+                v.col("body", ui.Box { gap: 12.0 }) { mut v =>
+                    shadcn.button_group(mut v, "nav", false) { mut v =>
+                        shadcn.button(mut v, "back", "Go Back", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "arrow.left", group: .First }, t, .Click)
+                        shadcn.button(mut v, "archive", "Archive", shadcn.ButtonProps { variant: .Outline, group: .Middle }, t, .Click)
+                        shadcn.button(mut v, "report", "Report", shadcn.ButtonProps { variant: .Outline, group: .Last }, t, .Click)
+                    }
+                    shadcn.button_group(mut v, "split", false) { mut v =>
+                        shadcn.button(mut v, "follow", "Follow", shadcn.ButtonProps { variant: .Secondary, group: .First }, t, .Click)
+                        shadcn.button_group_separator(mut v, "sep", false, t)
+                        shadcn.button(mut v, "more", "More", shadcn.ButtonProps { variant: .Secondary, size: .Icon, icon: "chevron.down", group: .Last }, t, .Click)
+                    }
+                }
+            }
+            demo(mut v, "labels", "Label", "", t) { mut v =>
+                v.col("body", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.label(mut v, "enabled", "Your email address", t)
+                    shadcn.label_disabled(mut v, "disabled", "Disabled label", t)
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Overlays
+
+pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Overlays", "Popovers, menus, dialogs and toasts. Escape and outside clicks dismiss, like Radix.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "popover", "Popover", "", t) { mut v =>
+                shadcn.popover(mut v, "dims", s.open == POPOVER, shadcn.Float { align: .Start }, .Close, t, { mut v =>
+                    shadcn.button(mut v, "trigger", "Open popover", shadcn.ButtonProps { variant: .Outline }, t, .Open(POPOVER))
+                }, { mut v =>
+                    shadcn.popover_header(mut v, "head", "Dimensions", "Set the dimensions for the layer.", t)
+                    shadcn.form_item(mut v, "width", "Width", "", "", t) { mut v =>
+                        shadcn.input(mut v, "input", "Width", "100%", shadcn.InputProps { h: 32.0 }, t, set_search)
+                    }
+                })
+            }
+            demo(mut v, "tooltip", "Tooltip", "Hover the buttons.", t) { mut v =>
+                v.row("row", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.tooltip(mut v, "top", "Add to library", .Top, t) { mut v =>
+                        shadcn.button(mut v, "b", "Top", shadcn.ButtonProps { variant: .Outline }, t, .Nop)
+                    }
+                    shadcn.tooltip(mut v, "bottom", "Add to library", .Bottom, t) { mut v =>
+                        shadcn.button(mut v, "b", "Bottom", shadcn.ButtonProps { variant: .Outline }, t, .Nop)
+                    }
+                    shadcn.tooltip(mut v, "right", "Add to library", .Right, t) { mut v =>
+                        shadcn.button(mut v, "b", "Right", shadcn.ButtonProps { variant: .Outline }, t, .Nop)
+                    }
+                }
+            }
+            demo(mut v, "hover_card", "Hover Card", "", t) { mut v =>
+                shadcn.hover_card(mut v, "card", 320.0, t, { mut v =>
+                    shadcn.button(mut v, "trigger", "@blood", shadcn.ButtonProps { variant: .Link }, t, .Nop)
+                }, { mut v =>
+                    v.row("body", ui.Box { gap: 16.0 }) { mut v =>
+                        shadcn.avatar(mut v, "avatar", "BL", 40.0, t)
+                        v.col("text", ui.Box { gap: 4.0 }) { mut v =>
+                            shadcn.small(mut v, "name", "@blood", t)
+                            shadcn.p(mut v, "bio", "A systems language for fast, small, provable software.", t)
+                            shadcn.muted(mut v, "joined", "Pre-alpha · v0.0.23", t)
+                        }
+                    }
+                })
+            }
+            demo(mut v, "dropdown", "Dropdown Menu", "", t) { mut v =>
+                shadcn.dropdown_menu(mut v, "account", s.open == DROPDOWN, shadcn.Float { align: .Start, width: 224.0 }, .Close, t, { mut v =>
+                    shadcn.button(mut v, "trigger", "Open", shadcn.ButtonProps { variant: .Outline }, t, .Open(DROPDOWN))
+                }, { mut v =>
+                    shadcn.menu_label(mut v, "label", "My Account", false, t)
+                    shadcn.menu_item(mut v, "profile", "Profile", shadcn.ItemProps { icon: "person", shortcut: "⇧⌘P" }, t, .Close)
+                    shadcn.menu_item(mut v, "billing", "Billing", shadcn.ItemProps { icon: "creditcard", shortcut: "⌘B" }, t, .Close)
+                    shadcn.menu_item(mut v, "settings", "Settings", shadcn.ItemProps { icon: "gearshape", shortcut: "⌘S" }, t, .Close)
+                    shadcn.menu_separator(mut v, "sep", t)
+                    shadcn.menu_item(mut v, "status", "Status Bar", shadcn.ItemProps { mark: .Check, checked: bit(s.checks, 4) }, t, .Check(4))
+                    shadcn.menu_item(mut v, "team", "Invite users", shadcn.ItemProps { icon: "person.badge.plus", submenu: true }, t, .Nop)
+                    shadcn.menu_separator(mut v, "sep2", t)
+                    shadcn.menu_item(mut v, "logout", "Log out", shadcn.ItemProps { icon: "rectangle.portrait.and.arrow.right", destructive: true }, t, .Close)
+                })
+            }
+        } else if c == 1 {
+            demo(mut v, "context", "Context Menu", "Right-click (or control-click) the area.", t) { mut v =>
+                shadcn.context_menu(mut v, "ctx", s.ctx, 208.0, .Close, t, { x, y => .Ctx(x, y) }, { mut v =>
+                    let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_md(), corners: .Rounded })
+                    v.row("area", ui.Box { style: st, w: .Fixed { pt: 300.0 }, h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
+                        shadcn.text(mut v, "hint", "Right click here", t, 14.0, ui.FACE_REGULAR, t.foreground)
+                    }
+                }, { mut v =>
+                    shadcn.menu_item(mut v, "back", "Back", shadcn.ItemProps { inset: true, shortcut: "⌘[" }, t, .Close)
+                    shadcn.menu_item(mut v, "fwd", "Forward", shadcn.ItemProps { inset: true, shortcut: "⌘]", disabled: true }, t, .Close)
+                    shadcn.menu_item(mut v, "reload", "Reload", shadcn.ItemProps { inset: true, shortcut: "⌘R" }, t, .Close)
+                    shadcn.menu_separator(mut v, "sep", t)
+                    shadcn.menu_item(mut v, "bm", "Show Bookmarks", shadcn.ItemProps { mark: .Check, checked: true }, t, .Close)
+                    shadcn.menu_item(mut v, "url", "Show Full URLs", shadcn.ItemProps { mark: .Check }, t, .Close)
+                })
+            }
+            demo(mut v, "menubar", "Menubar", "", t) { mut v =>
+                let open: Option<u64> = if s.open >= MENUBAR && s.open < MENUBAR + 4 { .Some(s.open - MENUBAR) } else { .None }
+                shadcn.menubar(mut v, "bar", MENUS, open, t, { i => .Open(MENUBAR + i) }, .Close) { mut v, i =>
+                    if i == 0 {
+                        shadcn.menu_item(mut v, "new", "New Tab", shadcn.ItemProps { shortcut: "⌘T" }, t, .Close)
+                        shadcn.menu_item(mut v, "win", "New Window", shadcn.ItemProps { shortcut: "⌘N" }, t, .Close)
+                        shadcn.menu_separator(mut v, "sep", t)
+                        shadcn.menu_item(mut v, "share", "Share", shadcn.ItemProps { submenu: true }, t, .Nop)
+                        shadcn.menu_item(mut v, "print", "Print...", shadcn.ItemProps { shortcut: "⌘P" }, t, .Close)
+                    } else if i == 1 {
+                        shadcn.menu_item(mut v, "undo", "Undo", shadcn.ItemProps { shortcut: "⌘Z" }, t, .Close)
+                        shadcn.menu_item(mut v, "redo", "Redo", shadcn.ItemProps { shortcut: "⇧⌘Z" }, t, .Close)
+                    } else if i == 2 {
+                        shadcn.menu_item(mut v, "bm", "Always Show Bookmarks Bar", shadcn.ItemProps { mark: .Check, checked: true }, t, .Close)
+                        shadcn.menu_item(mut v, "full", "Toggle Fullscreen", shadcn.ItemProps { inset: true }, t, .Close)
+                    } else {
+                        shadcn.menu_item(mut v, "andy", "Andy", shadcn.ItemProps { mark: .Radio }, t, .Close)
+                        shadcn.menu_item(mut v, "benoit", "Benoit", shadcn.ItemProps { mark: .Radio, checked: true }, t, .Close)
+                        shadcn.menu_item(mut v, "luis", "Luis", shadcn.ItemProps { mark: .Radio }, t, .Close)
+                    }
+                }
+            }
+            demo(mut v, "sonner", "Sonner", "Toasts stack in the corner and expire.", t) { mut v =>
+                v.row("row", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.button(mut v, "event", "Show Toast", shadcn.ButtonProps { variant: .Outline }, t, .Toast(0))
+                    shadcn.button(mut v, "info", "Info", shadcn.ButtonProps { variant: .Outline }, t, .Toast(1))
+                    shadcn.button(mut v, "warn", "Warning", shadcn.ButtonProps { variant: .Outline }, t, .Toast(2))
+                    shadcn.button(mut v, "err", "Error", shadcn.ButtonProps { variant: .Outline }, t, .Toast(3))
+                }
+            }
+        } else {
+            demo(mut v, "modals", "Dialog, Alert Dialog, Sheet, Drawer", "Modal layers drawn at the window root.", t) { mut v =>
+                v.col("list", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.button(mut v, "dialog", "Edit Profile", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Open(DIALOG))
+                    shadcn.button(mut v, "alert", "Delete account", shadcn.ButtonProps { variant: .Destructive, full: true }, t, .Open(ALERT))
+                    shadcn.button(mut v, "sheet", "Open Sheet", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Open(SHEET))
+                    shadcn.button(mut v, "drawer", "Open Drawer", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Open(DRAWER))
+                }
+            }
+            demo(mut v, "command", "Command", "Filter, arrow keys, Enter.", t) { mut v =>
+                let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_lg(), corners: .Rounded, clip_children: true, shadow_blur: 2.0, shadow_dy: 1.0, shadow_alpha: 0.05 })
+                v.col("frame", ui.Box { style: st }) { mut v =>
+                    shadcn.command(mut v, "inline", "Type a command or search...", if s.open == COMMAND { "" } else { s.query }, COMMANDS, s.hl, 260.0, t, set_query, { d => .Nav(d) }, { i => .Run(i) })
+                }
+                if s.ran != "" { shadcn.muted(mut v, "ran", "Last run: ${s.ran}", t) }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Navigation
+
+pub fn page_navigation(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Navigation", "Tabs, disclosure and wayfinding.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "tabs", "Tabs", "", t) { mut v =>
+                let labels: [str; 2] = ["Account", "Password"]
+                shadcn.tabs(mut v, "tabs", labels, s.tab, .Default, t, { i => .Tab(i) }) { mut v, i =>
+                    shadcn.card(mut v, "panel", t) { mut v =>
+                        if i == 0 {
+                            shadcn.card_header(mut v, "h", "Account", "Make changes to your account here. Click save when you're done.", t)
+                            shadcn.card_content(mut v, "c") { mut v =>
+                                shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
+                                    shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+                                }
+                            }
+                        } else {
+                            shadcn.card_header(mut v, "h", "Password", "Change your password here. After saving, you'll be logged out.", t)
+                            shadcn.card_content(mut v, "c") { mut v =>
+                                shadcn.form_item(mut v, "current", "Current password", "", "", t) { mut v =>
+                                    shadcn.input(mut v, "input", "Current password", "", shadcn.InputProps {}, t, set_search)
+                                }
+                            }
+                        }
+                        shadcn.card_footer(mut v, "f") { mut v =>
+                            shadcn.button(mut v, "save", if i == 0 { "Save changes" } else { "Save password" }, shadcn.ButtonProps {}, t, .Toast(0))
+                        }
+                    }
+                }
+            }
+            demo(mut v, "line_tabs", "Tabs (line)", "", t) { mut v =>
+                let labels: [str; 3] = ["Overview", "Analytics", "Reports"]
+                shadcn.tabs_list(mut v, "tabs", labels, s.tab, .Line, t, { i => .Tab(i) })
+            }
+        } else if c == 1 {
+            demo(mut v, "accordion", "Accordion", "", t) { mut v =>
+                v.col("items", ui.Box {}) { mut v =>
+                    shadcn.accordion_item(mut v, "a", "Product Information", s.acc == 1, false, t, .Accordion(0)) { mut v =>
+                        shadcn.p(mut v, "p", "Our flagship product combines cutting-edge technology with sleek design.", t)
+                    }
+                    shadcn.accordion_item(mut v, "b", "Shipping Details", s.acc == 2, false, t, .Accordion(1)) { mut v =>
+                        shadcn.p(mut v, "p", "We offer worldwide shipping through trusted courier partners.", t)
+                    }
+                    shadcn.accordion_item(mut v, "c", "Return Policy", s.acc == 3, true, t, .Accordion(2)) { mut v =>
+                        shadcn.p(mut v, "p", "We stand behind our products with a comprehensive 30-day return policy.", t)
+                    }
+                }
+            }
+            demo(mut v, "collapsible", "Collapsible", "", t) { mut v =>
+                shadcn.collapsible(mut v, "repo", s.collapsed, { mut v =>
+                    v.row("head", ui.Box { gap: 16.0, align: .Center }) { mut v =>
+                        v.row("label", ui.Box { w: .Fill }) { mut v => shadcn.small(mut v, "t", "@peduarte starred 3 repositories", t) }
+                        shadcn.button(mut v, "toggle", "Toggle", shadcn.ButtonProps { variant: .Ghost, size: .IconSm, icon: "chevron.up.chevron.down" }, t, .Collapse)
+                    }
+                    repo(mut v, "first", "@radix-ui/primitives", t)
+                }, { mut v =>
+                    repo(mut v, "second", "@radix-ui/colors", t)
+                    repo(mut v, "third", "@stitches/react", t)
+                })
+            }
+        } else {
+            demo(mut v, "breadcrumb", "Breadcrumb", "", t) { mut v =>
+                let crumbs: [str; 4] = ["Home", "...", "Components", "Breadcrumb"]
+                shadcn.breadcrumb(mut v, "crumbs", crumbs, t, { i => .Crumb(i) })
+            }
+            demo(mut v, "pagination", "Pagination", "", t) { mut v =>
+                shadcn.pagination(mut v, "pager", s.pager, 10, t, { p => .GoPage(p) })
+            }
+            demo(mut v, "navigation_menu", "Navigation Menu", "", t) { mut v =>
+                let open: Option<u64> = if s.open >= NAVMENU && s.open < NAVMENU + 3 { .Some(s.open - NAVMENU) } else { .None }
+                shadcn.navigation_menu(mut v, "nav", NAV_ITEMS, open, t, { i => .Open(NAVMENU + i) }, .Close, { _ => .Close }) { mut v, i =>
+                    if i == 0 {
+                        shadcn.navigation_link(mut v, "intro", "Introduction", "Re-usable components built with Blood UI.", t, .Close)
+                        shadcn.navigation_link(mut v, "install", "Installation", "How to install dependencies and structure your app.", t, .Close)
+                        shadcn.navigation_link(mut v, "type", "Typography", "Styles for headings, paragraphs, lists...etc", t, .Close)
+                    } else {
+                        shadcn.navigation_link(mut v, "alert", "Alert Dialog", "A modal dialog that interrupts the user with important content.", t, .Close)
+                        shadcn.navigation_link(mut v, "hover", "Hover Card", "For sighted users to preview content behind a link.", t, .Close)
+                        shadcn.navigation_link(mut v, "progress", "Progress", "Displays an indicator showing the completion progress of a task.", t, .Close)
+                    }
+                }
+            }
+            demo(mut v, "direction", "Direction", "Flip the whole gallery from the sidebar.", t) { mut v =>
+                shadcn.direction(mut v, "rtl", true) { mut v =>
+                    v.row("row", ui.Box { gap: 8.0 }) { mut v =>
+                        shadcn.button(mut v, "a", "أول", shadcn.ButtonProps {}, t, .Nop)
+                        shadcn.button(mut v, "b", "ثاني", shadcn.ButtonProps { variant: .Outline }, t, .Nop)
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn repo(mut v: ui.View<Msg>, key: str, name: str, t: shadcn.Theme) {
+    let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_md(), corners: .Rounded, pad: ui.Insets.xy(16.0, 8.0) })
+    v.row(key, ui.Box { style: st }) { mut v =>
+        let f = v.style(ui.Style { font: ui.Font.sized(14.0, ui.FACE_MONO), color: .Some(t.foreground) })
+        v.text("name", name, f)
+    }
+}
+
+// ---------------------------------------------------------------- Data
+
+pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Data display", "Tables, charts, calendars and scrolling content.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "table", "Table", "Click a row to select it.", t) { mut v =>
+                let headers: [str; 3] = ["Invoice", "Status", "Amount"]
+                let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
+                shadcn.table(mut v, "invoices", headers, cols, 6, s.row, true, "A list of your recent invoices.", t) { mut v, r, c =>
+                    if r == 5 {
+                        if c == 0 { shadcn.table_text(mut v, "t", "Total", false, true, t) }
+                        if c == 2 { shadcn.table_text(mut v, "t", "$1,750.00", true, true, t) }
+                    } else {
+                        v.on_click(.Row(r))
+                        shadcn.table_text(mut v, "t", INVOICES[r * 3 + c], c == 2, c == 0, t)
+                    }
+                }
+            }
+            demo(mut v, "scroll", "Scroll Area", "", t) { mut v =>
+                shadcn.scroll_area(mut v, "tags", .Fixed { pt: 192.0 }, 200.0, true, t) { mut v =>
+                    let pad = v.style(ui.Style { pad: ui.Insets.all(16.0) })
+                    v.col("list", ui.Box { style: pad, gap: 8.0 }) { mut v =>
+                        shadcn.small(mut v, "h", "Tags", t)
+                        for i in 0..TAGS.len() {
+                            v.col_ix(i, ui.Box { gap: 8.0 }) { mut v =>
+                                shadcn.text(mut v, "tag", TAGS[i], t, 14.0, ui.FACE_REGULAR, t.foreground)
+                                shadcn.separator(mut v, "sep", t)
+                            }
+                        }
+                    }
+                }
+            }
+        } else if c == 1 {
+            demo(mut v, "bar", "Bar Chart", "January - June 2026", t) { mut v =>
+                let colors = [t.chart_1, t.chart_2]
+                let labels: [str; 2] = ["Desktop", "Mobile"]
+                shadcn.bar_chart(mut v, "chart", MONTHS6, colors, DESKTOP_MOBILE, 200.0, t)
+                shadcn.chart_legend(mut v, "legend", labels, colors, t)
+            }
+            demo(mut v, "area", "Area Chart", "Visitors for the last 6 months", t) { mut v =>
+                let colors = [t.chart_1, t.chart_3]
+                shadcn.line_chart(mut v, "chart", MONTHS6, colors, DESKTOP_MOBILE, 320.0, 160.0, true, t)
+            }
+            demo(mut v, "resizable", "Resizable", "Drag the handle.", t) { mut v =>
+                shadcn.resizable(mut v, "split", s.split, false, 160.0, t, { ev => .Some(.Resize(ev)) }, { mut v =>
+                    v.col("one", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v => shadcn.small(mut v, "t", "One", t) }
+                }, { mut v =>
+                    v.col("two", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v => shadcn.small(mut v, "t", "Two", t) }
+                })
+            }
+        } else {
+            demo(mut v, "calendar", "Calendar", "Pick a range.", t) { mut v =>
+                shadcn.calendar(mut v, "cal", s.month, s.range, shadcn.Date { year: 2026, month: 12, day: 25 }, t, { d => .Month(d) }, { d => .Day(d) })
+            }
+            demo(mut v, "carousel", "Carousel", "", t) { mut v =>
+                v.row("center", ui.Box { justify: .Center }) { mut v =>
+                    shadcn.carousel(mut v, "slides", s.slide, 5, 200.0, 200.0, t, { i => .Slide(i) }) { mut v, i =>
+                        shadcn.card(mut v, "slide", t) { mut v =>
+                            v.col("n", ui.Box { h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
+                                let f = v.style(ui.Style { font: t.font(36.0, ui.FACE_SEMIBOLD), color: .Some(t.card_foreground) })
+                                v.text("num", "${i + 1}", f)
+                            }
+                        }
+                    }
+                }
+            }
+            demo(mut v, "aspect", "Aspect Ratio", "16 / 9", t) { mut v =>
+                shadcn.aspect_ratio(mut v, "frame", 16.0 / 9.0, 300.0) { mut v =>
+                    let st = v.style(ui.Style { bg: .Some(t.muted), radius: t.radius_lg(), corners: .Rounded })
+                    v.col("img", ui.Box { style: st, w: .Fill, h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                        shadcn.icon(mut v, "photo", "photo", 32.0, t.muted_foreground)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Chat
+
+pub fn page_chat(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Chat", "Message, Bubble, Marker, Attachment and Message Scroller: the conversation kit.", t)
+    columns(mut v, "cols") { mut v, c =>
+        if c == 0 {
+            demo(mut v, "conversation", "Message Scroller", "", t) { mut v =>
+                shadcn.message_scroller(mut v, "scroller", 460.0) { mut v =>
+                    shadcn.marker(mut v, "today", "", "Today", .Separator, t)
+                    shadcn.message(mut v, "m1", "AI", "Assistant", "", false, t) { mut v =>
+                        shadcn.bubble(mut v, "b", "Hi! I ported shadcn/ui to Blood. What should we build?", .Muted, false, 280.0, t)
+                    }
+                    shadcn.message(mut v, "m2", "ME", "", "Read 9:41", true, t) { mut v =>
+                        shadcn.bubble(mut v, "b1", "A settings screen with a sidebar.", .Default, true, 280.0, t)
+                        shadcn.bubble(mut v, "b2", "Dark mode, please.", .Default, true, 280.0, t)
+                    }
+                    shadcn.marker(mut v, "thinking", "sparkles", "Thinking...", .Default, t)
+                    shadcn.message(mut v, "m3", "AI", "Assistant", "", false, t) { mut v =>
+                        shadcn.bubble(mut v, "b", "Done. It renders in one frame and the binary is under 2 MB.", .Ghost, false, 280.0, t)
+                    }
+                }
+            }
+        } else if c == 1 {
+            demo(mut v, "bubbles", "Bubble", "Seven variants.", t) { mut v =>
+                v.col("list", ui.Box { gap: 8.0 }) { mut v =>
+                    shadcn.bubble(mut v, "default", "Default bubble", .Default, false, 280.0, t)
+                    shadcn.bubble(mut v, "secondary", "Secondary bubble", .Secondary, true, 280.0, t)
+                    shadcn.bubble(mut v, "muted", "Muted bubble", .Muted, false, 280.0, t)
+                    shadcn.bubble(mut v, "tinted", "Tinted bubble", .Tinted, true, 280.0, t)
+                    shadcn.bubble(mut v, "outline", "Outline bubble", .Outline, false, 280.0, t)
+                    shadcn.bubble(mut v, "destructive", "Message failed to send.", .Destructive, true, 280.0, t)
+                }
+            }
+        } else {
+            demo(mut v, "markers", "Marker", "", t) { mut v =>
+                v.col("list", ui.Box { gap: 16.0 }) { mut v =>
+                    shadcn.marker(mut v, "a", "clock", "Yesterday", .Default, t)
+                    shadcn.marker(mut v, "b", "", "New messages", .Separator, t)
+                    shadcn.marker(mut v, "c", "checkmark.circle", "Conversation resolved", .Border, t)
+                }
+            }
+            demo(mut v, "attachments", "Attachment", "Remove one with its X.", t) { mut v =>
+                v.col("list", ui.Box { gap: 8.0 }) { mut v =>
+                    if bit(s.files, 0) { shadcn.attachment(mut v, "a", "doc.text", "report.pdf", "2.4 MB", t, .Remove(0)) }
+                    if bit(s.files, 1) { shadcn.attachment(mut v, "b", "photo", "screenshot.png", "812 KB", t, .Remove(1)) }
+                    if s.files == 0 { shadcn.muted(mut v, "none", "No attachments.", t) }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Themes
+
+pub fn page_themes(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    page_title(mut v, "Themes", "Every shadcn base color, plus Blood: an homage in the language's own crimson, ink and paper.", t)
+    let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
+    v.grid("swatches", ui.Box { gap: 16.0 }, cols) { mut v =>
+        for i in 0..BASES.len() {
+            let th = shadcn.theme(base_of(i), s.dark).with_accent(accent_of(s.accent))
+            v.col_ix(i, ui.Box {}) { mut v => swatch(mut v, i, th, s.base == i) }
+        }
+    }
+}
+
+priv fn swatch(mut v: ui.View<Msg>, i: u64, th: shadcn.Theme, active: bool) {
+    let st = v.style(ui.Style {
+        bg: .Some(th.card)
+        border_w: if active { 2.0 } else { 1.0 }
+        border: .Some(if active { th.ring } else { th.border })
+        radius: th.radius_xl()
+        corners: .Rounded
+        pad: ui.Insets.all(16.0)
+    })
+    v.col("card", ui.Box { style: st, gap: 12.0 }) { mut v =>
+        v.on_click(.SetBase(i))
+        v.describe(if active { ui.SELECTED } else { 0u8 }, BASES[i])
+        v.row("head", ui.Box { align: .Center }) { mut v =>
+            let f = v.style(ui.Style { font: th.font(16.0, ui.FACE_SEMIBOLD), color: .Some(th.card_foreground) })
+            v.text_box("name", BASES[i], .Fill, .Hug, f)
+            if active { shadcn.badge(mut v, "active", "Active", .Default, th) }
+        }
+        v.row("chips", ui.Box { gap: 4.0 }) { mut v =>
+            let chips = [th.background, th.primary, th.secondary, th.muted, th.accent, th.destructive, th.border, th.chart_2]
+            for k in 0..8u64 {
+                let cs = v.style(ui.Style { bg: .Some(chips[k]), border_w: 1.0, border: .Some(th.border), radius: th.radius_sm(), corners: .Rounded })
+                v.col_ix(k, ui.Box { w: .Fill }) { mut v => v.rect("c", ui.Box { style: cs, w: .Fill, h: .Fixed { pt: 24.0 } }) }
+            }
+        }
+        v.row("demo", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            shadcn.button(mut v, "primary", "Button", shadcn.ButtonProps { size: .Sm }, th, .SetBase(i))
+            shadcn.button(mut v, "outline", "Outline", shadcn.ButtonProps { size: .Sm, variant: .Outline }, th, .SetBase(i))
+            shadcn.switch_sized(mut v, "switch", "On", true, .Sm, th, .SetBase(i))
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Modals
+
+pub fn modals(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    shadcn.dialog(mut v, "dialog", s.open == DIALOG, 425.0, t, .Close) { mut v =>
+        shadcn.dialog_header(mut v, "header", "Edit profile", "Make changes to your profile here. Click save when you're done.", t)
+        v.col("fields", ui.Box { gap: 16.0 }) { mut v =>
+            shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
+                shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+            }
+            shadcn.form_item(mut v, "user", "Username", "", "", t) { mut v =>
+                shadcn.input(mut v, "input", "Username", "@peduarte", shadcn.InputProps {}, t, set_search)
+            }
+        }
+        shadcn.dialog_footer(mut v, "footer") { mut v =>
+            shadcn.button(mut v, "cancel", "Cancel", shadcn.ButtonProps { variant: .Outline }, t, .Close)
+            shadcn.button(mut v, "save", "Save changes", shadcn.ButtonProps {}, t, .Close)
+        }
+    }
+    shadcn.alert_dialog(mut v, "alert", s.open == ALERT, t, .Close) { mut v =>
+        shadcn.dialog_header(mut v, "header", "Are you absolutely sure?", "This action cannot be undone. This will permanently delete your account and remove your data from our servers.", t)
+        shadcn.alert_dialog_footer(mut v, "footer", "Cancel", "Continue", false, t, .Close, .Toast(3))
+    }
+    shadcn.sheet(mut v, "sheet", s.open == SHEET, .Right, 384.0, t, .Close) { mut v =>
+        shadcn.sheet_header(mut v, "header", "Edit profile", "Make changes to your profile here. Click save when you're done.", t)
+        let pad = v.style(ui.Style { pad: ui.Insets.xy(16.0, 0.0) })
+        v.col("fields", ui.Box { style: pad, gap: 16.0, h: .Fill }) { mut v =>
+            shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
+                shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+            }
+        }
+        shadcn.sheet_footer(mut v, "footer") { mut v =>
+            shadcn.button(mut v, "save", "Save changes", shadcn.ButtonProps { full: true }, t, .Close)
+            shadcn.button(mut v, "close", "Close", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Close)
+        }
+    }
+    shadcn.drawer(mut v, "drawer", s.open == DRAWER, t, .Close) { mut v =>
+        shadcn.sheet_header(mut v, "header", "Move Goal", "Set your daily activity goal.", t)
+        v.row("goal", ui.Box { gap: 16.0, align: .Center, justify: .Center, pad: ui.Insets.all(16.0) }) { mut v =>
+            shadcn.button(mut v, "minus", "Decrease", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "minus" }, t, .Volume(std.num.max(s.volume - 10.0, 0.0)))
+            v.col("value", ui.Box { w: .Hug, align: .Center }) { mut v =>
+                let f = v.style(ui.Style { font: t.font(60.0, ui.FACE_BOLD), color: .Some(t.foreground) })
+                v.text("n", "${(s.volume * 10.0).round().to_i64()}", f)
+                shadcn.muted(mut v, "unit", "CALORIES/DAY", t)
+            }
+            shadcn.button(mut v, "plus", "Increase", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "plus" }, t, .Volume(std.num.min(s.volume + 10.0, 100.0)))
+        }
+        shadcn.sheet_footer(mut v, "footer") { mut v =>
+            shadcn.button(mut v, "submit", "Submit", shadcn.ButtonProps { full: true }, t, .Close)
+            shadcn.button(mut v, "cancel", "Cancel", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Close)
+        }
+    }
+    shadcn.command_dialog(mut v, "palette", s.open == COMMAND, "Type a command or search...", s.query, COMMANDS, s.hl, t, .Close, set_query, { d => .Nav(d) }, { i => .Run(i) })
+}

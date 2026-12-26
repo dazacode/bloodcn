@@ -1,0 +1,360 @@
+/// The shadcn/ui for Blood gallery: every component, every theme, light and dark.
+///
+/// Run it with `blood run gallery.main`. For screenshots, build it and run
+/// `SHADCN_PAGE=2 SHADCN_DARK=0 ./gallery --headless-render out.png --frames 30`.
+namespace gallery
+
+/// Which floating layer is open. One at a time, like Radix.
+pub const NONE: u64 = 0
+pub const POPOVER: u64 = 1
+pub const DROPDOWN: u64 = 2
+pub const DIALOG: u64 = 3
+pub const ALERT: u64 = 4
+pub const SHEET: u64 = 5
+pub const DRAWER: u64 = 6
+pub const COMMAND: u64 = 7
+pub const COMBO: u64 = 8
+pub const SELECT: u64 = 9
+pub const NATIVE: u64 = 10
+pub const BASE_SELECT: u64 = 11
+pub const ACCENT_SELECT: u64 = 12
+pub const MENUBAR: u64 = 20
+pub const NAVMENU: u64 = 30
+
+pub enum Msg {
+    Nop
+    Page(u64)
+    ToggleSidebar
+    ToggleDark
+    SetBase(u64)
+    SetAccent(u64)
+    Open(u64)
+    Close
+    Click
+    Email(str)
+    Search(str)
+    Otp(str)
+    Check(u64)
+    Switch(u64)
+    Radio(u64)
+    Volume(f32)
+    Press(u64)
+    Align(u64)
+    Fruit(u64)
+    Framework(u64)
+    Query(str)
+    Nav(i64)
+    Run(u64)
+    Toast(u64)
+    Dismiss(u64)
+    Tick
+    Tab(u64)
+    Accordion(u64)
+    Collapse
+    Crumb(u64)
+    GoPage(u64)
+    Slide(u64)
+    Month(i64)
+    Day(shadcn.Date)
+    Resize(ui.DragEvent)
+    Ctx(f32, f32)
+    Remove(u64)
+    Row(u64)
+    Rtl
+}
+
+pub struct State {
+    pub page: u64 = 0
+    pub sidebar: bool = true
+    pub dark: bool = true
+    pub base: u64 = 7
+    pub accent: u64 = 0
+    pub open: u64 = NONE
+    pub clicks: u64 = 0
+    pub email: str = ""
+    pub search: str = ""
+    pub otp: str = "12"
+    pub checks: u64 = 1
+    pub switches: u64 = 1
+    pub radio: u64 = 0
+    pub volume: f32 = 50.0
+    pub pressed: u64 = 1
+    pub align: u64 = 1
+    pub fruit: Option<u64> = .None
+    pub framework: Option<u64> = .None
+    pub query: str = ""
+    pub hl: u64 = 0
+    pub ran: str = ""
+    pub toasts: ui.kit.ToastQueue = ui.kit.ToastQueue.new()
+    pub ticking: bool = false
+    pub tab: u64 = 0
+    pub acc: u64 = 1
+    pub collapsed: bool = false
+    pub crumb: u64 = 2
+    pub pager: u64 = 2
+    pub slide: u64 = 0
+    pub month: shadcn.Date = shadcn.Date { year: 2026, month: 12, day: 1 }
+    pub range: shadcn.DaySelection = shadcn.DaySelection { from: .Some(shadcn.Date { year: 2026, month: 12, day: 22 }), to: .Some(shadcn.Date { year: 2026, month: 12, day: 26 }) }
+    pub split: shadcn.ResizableState = shadcn.ResizableState.new(200.0, 120.0, 360.0)
+    pub ctx: shadcn.ContextMenuState = shadcn.ContextMenuState {}
+    pub files: u64 = 3
+    pub row: Option<u64> = .None
+    pub rtl: bool = false
+    pub notes: Option<shadcn.TextareaState> = .None
+}
+
+pub const BASES: [str; 8] = ["Neutral", "Stone", "Zinc", "Mauve", "Olive", "Mist", "Taupe", "Blood"]
+pub const ACCENTS: [str; 18] = ["None", "Amber", "Blue", "Cyan", "Emerald", "Fuchsia", "Green", "Indigo", "Lime", "Orange", "Pink", "Purple", "Red", "Rose", "Sky", "Teal", "Violet", "Yellow"]
+pub const PAGES: [str; 7] = ["Overview", "Forms", "Overlays", "Navigation", "Data", "Chat", "Themes"]
+pub const PAGE_ICONS: [str; 7] = ["square.grid.2x2", "textformat", "square.on.square", "sidebar.left", "tablecells", "bubble.left.and.bubble.right", "paintpalette"]
+
+pub fn base_of(i: u64) -> shadcn.Base {
+    match i { 0 => .Neutral, 1 => .Stone, 2 => .Zinc, 3 => .Mauve, 4 => .Olive, 5 => .Mist, 6 => .Taupe, _ => .Blood }
+}
+
+pub fn accent_of(i: u64) -> shadcn.Accent {
+    match i {
+        1 => .Amber, 2 => .Blue, 3 => .Cyan, 4 => .Emerald, 5 => .Fuchsia, 6 => .Green, 7 => .Indigo, 8 => .Lime
+        9 => .Orange, 10 => .Pink, 11 => .Purple, 12 => .Red, 13 => .Rose, 14 => .Sky, 15 => .Teal, 16 => .Violet
+        17 => .Yellow, _ => .None
+    }
+}
+
+pub fn theme_of(s: State) -> shadcn.Theme {
+    shadcn.theme(base_of(s.base), s.dark).with_accent(accent_of(s.accent))
+}
+
+priv fn bit(mask: u64, i: u64) -> bool { (mask >> i) & 1 == 1 }
+
+priv fn toggle_open(mut s: State, id: u64) { s.open = if s.open == id { NONE } else { id } }
+
+pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Nop => {}
+        .Page(p) => { s.page = p; s.open = NONE }
+        .ToggleSidebar => s.sidebar = !s.sidebar
+        .ToggleDark => s.dark = !s.dark
+        .SetBase(i) => { s.base = i; s.open = NONE }
+        .SetAccent(i) => { s.accent = i; s.open = NONE }
+        .Open(id) => {
+            toggle_open(mut s, id)
+            if id == COMMAND || id == COMBO { s.query = ""; s.hl = 0 }
+        }
+        .Close => { s.open = NONE; s.ctx.open = false }
+        .Click => s.clicks += 1
+        .Email(e) => s.email = move e
+        .Search(q) => s.search = move q
+        .Otp(o) => s.otp = move o
+        .Check(i) => s.checks = s.checks ^ (1 << i)
+        .Switch(i) => s.switches = s.switches ^ (1 << i)
+        .Radio(i) => s.radio = i
+        .Volume(x) => s.volume = x
+        .Press(i) => s.pressed = s.pressed ^ (1 << i)
+        .Align(i) => s.align = 1 << i
+        .Fruit(i) => { s.fruit = .Some(i); s.open = NONE }
+        .Framework(i) => { s.framework = .Some(i); s.open = NONE }
+        .Query(q) => { s.query = move q; s.hl = 0 }
+        .Nav(d) => {
+            if d < 0 { if s.hl > 0 { s.hl -= 1 } } else { s.hl += 1 }
+        }
+        .Run(i) => {
+            s.ran = COMMANDS[i].label.clone()
+            s.open = NONE
+            s.toasts.push(.Info, "Ran \"${COMMANDS[i].label}\"", "From the command palette.", 4000u32, true)
+            if !s.ticking { s.ticking = true; cmds.after(std.time.millis(100), .Tick) }
+        }
+        .Toast(k) => {
+            match k {
+                0 => s.toasts.push(.Success, "Event has been created", "Sunday, December 27, 2026 at 9:00 AM", 4000u32, true)
+                1 => s.toasts.push(.Info, "Blood 0.0.23 is out", "Run blood-autoupdate to get it.", 4000u32, true)
+                2 => s.toasts.push(.Warning, "Pre-alpha", "APIs change between versions.", 4000u32, true)
+                _ => s.toasts.push(.Error, "Build failed", "1 definition refused.", 4000u32, true)
+            }
+            if !s.ticking { s.ticking = true; cmds.after(std.time.millis(100), .Tick) }
+        }
+        .Dismiss(id) => { let _ = s.toasts.dismiss(id) }
+        .Tick => {
+            let _ = s.toasts.tick(100u32)
+            if s.toasts.is_empty() { s.ticking = false } else { cmds.after(std.time.millis(100), .Tick) }
+        }
+        .Tab(i) => s.tab = i
+        .Accordion(i) => s.acc = if s.acc == i + 1 { 0 } else { i + 1 }
+        .Collapse => s.collapsed = !s.collapsed
+        .Crumb(i) => s.crumb = i
+        .GoPage(p) => s.pager = p
+        .Slide(i) => s.slide = i
+        .Month(d) => s.month = s.month.add_months(d)
+        .Day(d) => {
+            let r = s.range
+            if r.from is .Some(f) && r.to is .None && d.ord() >= f.ord() {
+                s.range = shadcn.DaySelection { from: .Some(f), to: .Some(d) }
+            } else {
+                s.range = shadcn.DaySelection { from: .Some(d), to: .None }
+            }
+        }
+        .Resize(ev) => s.split.drag(ev, false)
+        .Ctx(x, y) => { s.ctx = shadcn.ContextMenuState { open: true, x, y }; s.open = NONE }
+        .Remove(i) => s.files = s.files & (std.u64.MAX ^ (1 << i))
+        .Row(r) => s.row = if s.row is .Some(x) && x == r { .None } else { .Some(r) }
+        .Rtl => s.rtl = !s.rtl
+    }
+    move cmds
+}
+
+priv fn set_email(move e: str) -> Msg { .Email(move e) }
+priv fn set_search(move q: str) -> Msg { .Search(move q) }
+priv fn set_otp(move o: str) -> Msg { .Otp(move o) }
+priv fn set_query(move q: str) -> Msg { .Query(move q) }
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let t = theme_of(s)
+    let root = v.style(ui.Style { bg: .Some(t.background), color: .Some(t.foreground), direction: if s.rtl { .RightToLeft } else { .LeftToRight } })
+    v.stack("root", ui.Box { style: root, w: .Fill, h: .Fill }) { mut v =>
+        v.key(.Char { ch: 107u32 }, ui.Mods { cmd: true }, .Open(COMMAND))
+        v.row("shell", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            nav_sidebar(mut v, s, t)
+            shadcn.sidebar_inset(mut v, "inset", t) { mut v =>
+                header(mut v, s, t)
+                let pad = v.style(ui.Style { pad: ui.Insets.all(24.0) })
+                v.scroll("page", ui.Box { style: pad, h: .Fill, gap: 24.0 }) { mut v =>
+                    match s.page {
+                        0 => page_overview(mut v, s, t)
+                        1 => page_forms(mut v, s, t)
+                        2 => page_overlays(mut v, s, t)
+                        3 => page_navigation(mut v, s, t)
+                        4 => page_data(mut v, s, t)
+                        5 => page_chat(mut v, s, t)
+                        _ => page_themes(mut v, s, t)
+                    }
+                }
+            }
+        }
+        // Portals: modal layers cover the whole window.
+        modals(mut v, s, t)
+        shadcn.toaster(mut v, "toaster", s.toasts.items(), t, { id => .Dismiss(id) })
+    }
+}
+
+priv fn nav_sidebar(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    shadcn.sidebar(mut v, "sidebar", s.sidebar, t) { mut v =>
+        shadcn.sidebar_header(mut v, "head") { mut v =>
+            v.row("brand", ui.Box { h: .Fixed { pt: 48.0 }, gap: 8.0, align: .Center }) { mut v =>
+                let logo = v.style(ui.Style { bg: .Some(t.sidebar_primary), radius: t.radius_md(), corners: .Rounded })
+                v.row("logo", ui.Box { style: logo, w: .Fixed { pt: 32.0 }, h: .Fixed { pt: 32.0 }, align: .Center, justify: .Center }) { mut v =>
+                    shadcn.icon(mut v, "drop", "drop.fill", 16.0, t.sidebar_primary_foreground)
+                }
+                if s.sidebar {
+                    v.col("name", ui.Box { gap: 2.0 }) { mut v =>
+                        shadcn.text(mut v, "title", "shadcn/ui", t, 14.0, ui.FACE_SEMIBOLD, t.sidebar_foreground)
+                        shadcn.text(mut v, "sub", "for Blood", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
+                    }
+                }
+            }
+        }
+        shadcn.sidebar_content(mut v, "content") { mut v =>
+            shadcn.sidebar_group(mut v, "components", "Components", s.sidebar, t) { mut v =>
+                for i in 0..PAGES.len() {
+                    v.col_ix(i, ui.Box {}) { mut v =>
+                        shadcn.sidebar_menu_button(mut v, "item", PAGE_ICONS[i], PAGES[i], "", s.page == i, s.sidebar, t, .Page(i))
+                    }
+                }
+            }
+            shadcn.sidebar_separator(mut v, "sep", t)
+            shadcn.sidebar_group(mut v, "project", "Project", s.sidebar, t) { mut v =>
+                shadcn.sidebar_menu_button(mut v, "clicks", "cursorarrow.rays", "Clicks", "${s.clicks}", false, s.sidebar, t, .Click)
+                shadcn.sidebar_menu_button(mut v, "rtl", "arrow.left.arrow.right", "Right to left", if s.rtl { "on" } else { "" }, s.rtl, s.sidebar, t, .Rtl)
+            }
+        }
+        shadcn.sidebar_header(mut v, "foot") { mut v =>
+            v.row("user", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                shadcn.avatar(mut v, "me", "BL", 32.0, t)
+                if s.sidebar {
+                    v.col("who", ui.Box { gap: 2.0 }) { mut v =>
+                        shadcn.text(mut v, "name", "blood", t, 14.0, ui.FACE_MEDIUM, t.sidebar_foreground)
+                        shadcn.text(mut v, "mail", "v0.0.23 · pre-alpha", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn header(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
+    let st = v.style(ui.Style { pad: ui.Insets.xy(16.0, 0.0) })
+    v.row("header", ui.Box { style: st, h: .Fixed { pt: 56.0 }, gap: 8.0, align: .Center }) { mut v =>
+        shadcn.sidebar_trigger(mut v, "trigger", t, .ToggleSidebar)
+        shadcn.separator_vertical(mut v, "sep", 16.0, t)
+        v.row("crumbs", ui.Box { w: .Fill, align: .Center }) { mut v =>
+            let crumbs: [str; 2] = ["Gallery", PAGES[s.page]]
+            shadcn.breadcrumb(mut v, "crumbs", crumbs, t, { _ => .Page(0) })
+        }
+        shadcn.select(mut v, "base", "Base", BASES, .Some(s.base), s.open == BASE_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(BASE_SELECT), { i => .SetBase(i) })
+        shadcn.select(mut v, "accent", "Accent", ACCENTS, .Some(s.accent), s.open == ACCENT_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(ACCENT_SELECT), { i => .SetAccent(i) })
+        shadcn.tooltip(mut v, "dark_tip", if s.dark { "Switch to light" } else { "Switch to dark" }, .Bottom, t) { mut v =>
+            shadcn.button(mut v, "dark", "Toggle theme", shadcn.ButtonProps { variant: .Outline, size: .IconSm, icon: if s.dark { "sun.max" } else { "moon" } }, t, .ToggleDark)
+        }
+        shadcn.button(mut v, "search", "Search…", shadcn.ButtonProps { variant: .Outline, size: .Sm, icon: "magnifyingglass" }, t, .Open(COMMAND))
+        shadcn.kbd(mut v, "k", "⌘K", t)
+    }
+    shadcn.separator(mut v, "header_rule", t)
+}
+
+/// A gallery tile: a card with a title, a one-line description and the demo.
+pub fn demo(mut v: ui.View<Msg>, key: str, title: str, description: str, t: shadcn.Theme, body: |mut ui.View<Msg>| -> ()) {
+    shadcn.card(mut v, key, t) { mut v =>
+        shadcn.card_header(mut v, "header", title, description, t)
+        shadcn.card_content(mut v, "content") { mut v => body(mut v) }
+    }
+}
+
+/// Tiles in three equal columns on wide windows (`2xl:grid-cols-3`), two otherwise; in two
+/// columns the third column's tiles follow the second's.
+pub fn columns(mut v: ui.View<Msg>, key: str, body: |mut ui.View<Msg>, u64| -> ()) {
+    if v.vp().w >= 1600.0 {
+        let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
+        v.grid(key, ui.Box { gap: 16.0, align: .Start }, cols) { mut v =>
+            for c in 0..3u64 {
+                v.col_ix(c, ui.Box { gap: 16.0 }) { mut v => body(mut v, c) }
+            }
+        }
+    } else {
+        let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
+        v.grid(key, ui.Box { gap: 16.0, align: .Start }, cols) { mut v =>
+            v.col_ix(0, ui.Box { gap: 16.0 }) { mut v => body(mut v, 0) }
+            v.col_ix(1, ui.Box { gap: 16.0 }) { mut v =>
+                body(mut v, 1)
+                body(mut v, 2)
+            }
+        }
+    }
+}
+
+pub fn page_title(mut v: ui.View<Msg>, title: str, lead: str, t: shadcn.Theme) {
+    v.col("title", ui.Box { gap: 4.0 }) { mut v =>
+        shadcn.h2(mut v, "h", title, t)
+        shadcn.muted(mut v, "lead", lead, t)
+    }
+}
+
+priv fn parse_env(name: str, fallback: u64) -> u64 needs { std.sys.Env } {
+    match std.sys.Env.var(name) {
+        .Some(s) => {
+            let n: u64 = 0
+            for i in 0..s.len() {
+                let b = s.byte(i)
+                if b < 48u8 || b > 57u8 { return fallback }
+                n = n * 10 + (b - 48u8).to_u64()
+            }
+            if s.len() == 0 { fallback } else { n }
+        }
+        .None => fallback
+    }
+}
+
+pub fn main() -> u8 {
+    let (page, dark, base, accent, open) = provide { std.sys.Host } {
+        (parse_env("SHADCN_PAGE", 0), parse_env("SHADCN_DARK", 1), parse_env("SHADCN_BASE", 7), parse_env("SHADCN_ACCENT", 0), parse_env("SHADCN_OPEN", 0))
+    }
+    let s = State { page, dark: dark != 0, base, accent, open, notes: shadcn.TextareaState.new("gallery.bio", "I build interfaces in Blood. Fast, small, and tested headless.") }
+    provide { ui.WindowHost } { ui.run("shadcn/ui for Blood", 1440.0, 900.0, move s, draw, on) }
+}
