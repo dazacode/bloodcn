@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bloodcn live demo — shadcn/ui running in Blood + WebAssembly</title>
+<meta name="description" content="The complete bloodcn component gallery (shadcn/ui for the Blood programming language) running live in your browser as 1.36 MB of WebAssembly. No DOM UI, no React: Blood does layout, input and animation; WebGPU or Canvas draws it.">
+<link rel="canonical" href="https://dazacode.github.io/bloodcn/demo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bloodcn live demo — shadcn/ui in Blood, running in your browser">
+<meta property="og:description" content="The full component gallery as 1.36 MB of WebAssembly. Click around: dialogs, command palette, forms, charts, 16 themes.">
+<meta property="og:url" content="https://dazacode.github.io/bloodcn/demo/">
+<meta property="og:image" content="https://dazacode.github.io/bloodcn/screens/overview-dark.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23dc143c'/%3E%3Cpath d='M16 6c4 5.5 7 9 7 12.5a7 7 0 0 1-14 0C9 15 12 11.5 16 6z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: dark; background: #0a0a0a; color: #fafafa; font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif }
+  html, body { margin: 0; height: 100%; overflow: hidden }
+  .bar { position: fixed; top: 0; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 14px;
+    border-bottom: 1px solid #262626; background: #0a0a0a; z-index: 5; white-space: nowrap; overflow: hidden }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 14px ui-monospace, "SF Mono", Menlo, monospace; color: #fafafa; text-decoration: none }
+  .logo { width: 22px; height: 22px; border-radius: 6px; background: #dc143c; display: grid; place-items: center }
+  .tag { color: #a1a1a1; overflow: hidden; text-overflow: ellipsis }
+  .tag b { color: #fafafa; font-weight: 600 }
+  #status { color: #dc143c; font: 600 12px ui-monospace, Menlo, monospace }
+  .links { margin-left: auto; display: flex; gap: 14px }
+  .links a { color: #a1a1a1; text-decoration: none } .links a:hover { color: #fafafa }
+  #surface { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #0a0a0a;
+    user-select: none; touch-action: none }
+  canvas, #access, #access-overlay, :is(#access, #access-overlay) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  #surface :is(#access, #access-overlay) input { position: absolute; top: 0; left: 0; pointer-events: auto; user-select: text; touch-action: auto;
+    background: transparent; border: 0; padding: 0 12px; font: 14px var(--bloodcn-font, system-ui); color: var(--bloodcn-ink, #efeff1) !important; caret-color: #dc143c !important;
+    border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none }
+  :is(#access, #access-overlay) button { background: none; padding: 0; border: none; border-radius: 6px; color: transparent }
+  :is(#access, #access-overlay) button:focus-visible { outline: 1.5px solid #dc143c; outline-offset: -3px; border-radius: 8px }
+  :is(#access, #access-overlay).pointer-focus :is(input, button):focus { outline: none }
+  #error { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); max-width: 560px; padding: 16px 20px; border-radius: 10px;
+    border: 1px solid #5c1020; background: #1a0508; color: #ffb3c0; z-index: 6; line-height: 1.5 }
+  #error a { color: #fff }
+  @media (max-width: 760px) { .tag { display: none } }
+  @media (max-width: 520px) { #status { display: none } .links a:first-child { display: none } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../"><span class="logo"><svg width="11" height="13" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0c3.2 4.4 6 7.6 6 10.6A6 6 0 0 1 1 10.6C1 7.6 3.8 4.4 7 0z" fill="#fff"/></svg></span>bloodcn</a>
+  <span class="tag">Live demo: the <b>whole gallery</b> is <b>1.36 MB of WebAssembly</b> compiled from Blood. No React, no DOM widgets.</span>
+  <span id="status" role="status">loading…</span>
+  <nav class="links"><a href="../">Home</a><a href="https://github.com/dazacode/bloodcn">GitHub</a></nav>
+</header>
+<div id="surface" data-height="auto" data-capture-scroll="true" role="group" aria-label="bloodcn component gallery">
+  <canvas id="back" aria-hidden="true"></canvas>
+  <canvas id="labels" aria-hidden="true"></canvas>
+  <div id="access"></div>
+</div>
+<p id="error" role="alert" hidden></p>
+<script type="module">
+  import { start } from './host.js'
+  const status = document.getElementById('status')
+  const t0 = performance.now()
+  // host.js starts itself; report readiness once the first frame has painted
+  const done = () => { status.textContent = 'live · ' + Math.round(performance.now() - t0) + ' ms to first frame' }
+  const poll = setInterval(() => {
+    const s = document.getElementById('status')
+    if (s && s.textContent && /unavailable/i.test(s.textContent)) {
+      clearInterval(poll)
+      const err = document.getElementById('error')
+      err.hidden = false
+      err.innerHTML = 'The live demo could not start in this browser (' + (err.textContent || 'unknown error') + '). ' +
+        'Try a recent Chrome, Edge, Safari or Firefox, or see the <a href="../#screens">screenshots</a>.'
+    } else if (document.querySelector('#access button, #access input')) { clearInterval(poll); done() }
+  }, 50)
+</script>
+</body>
+</html>

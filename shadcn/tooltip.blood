@@ -34,25 +34,35 @@ priv fn tooltip_layer<Msg>(mut v: ui.View<Msg>, tip: str, side: Side, w: f32, t:
         Side.Bottom => v.col("layer", ui.Box { w: .Fill, h: .Fill, justify: .End }) { mut v =>
             v.row("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 }, justify: .Center }) { mut v =>
                 let pad = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 4.0, right: 0.0, bottom: 0.0 } })
-                v.col("float", ui.Box { style: pad, w: .Fixed { pt: w }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                // A zero-width pin keeps the bubble out of the trigger's hug size, so showing it never moves siblings.
+                v.row("pin", ui.Box { w: .Fixed { pt: 0.0 }, h: .Hug, justify: .Center }) { mut v =>
+                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: w }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                }
             }
         }
         Side.Top => v.col("layer", ui.Box { w: .Fill, h: .Fill }) { mut v =>
             v.col("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 }, justify: .End, align: .Center }) { mut v =>
                 let pad = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: 4.0 } })
-                v.col("float", ui.Box { style: pad, w: .Fixed { pt: w }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                // A zero-width pin keeps the bubble out of the trigger's hug size, so showing it never moves siblings.
+                v.row("pin", ui.Box { w: .Fixed { pt: 0.0 }, h: .Hug, justify: .Center }) { mut v =>
+                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: w }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                }
             }
         }
         Side.Right => v.row("layer", ui.Box { w: .Fill, h: .Fill, justify: .End }) { mut v =>
             v.col("anchor", ui.Box { w: .Fixed { pt: 0.0 }, h: .Fill, justify: .Center }) { mut v =>
                 let pad = v.style(ui.Style { pad: ui.Insets { left: 4.0, top: 0.0, right: 0.0, bottom: 0.0 } })
-                v.col("float", ui.Box { style: pad, w: .Fixed { pt: w + 4.0 }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                v.col("pin", ui.Box { w: .Hug, h: .Fixed { pt: 0.0 }, justify: .Center }) { mut v =>
+                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: w + 4.0 }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                }
             }
         }
         Side.Left => v.row("layer", ui.Box { w: .Fill, h: .Fill }) { mut v =>
             v.col("anchor", ui.Box { w: .Fixed { pt: 0.0 }, h: .Fill, justify: .Center, align: .End }) { mut v =>
                 let pad = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 0.0, right: 4.0, bottom: 0.0 } })
-                v.col("float", ui.Box { style: pad, w: .Fixed { pt: w + 4.0 }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                v.col("pin", ui.Box { w: .Hug, h: .Fixed { pt: 0.0 }, justify: .Center }) { mut v =>
+                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: w + 4.0 }, h: .Hug }) { mut v => tip_body(mut v, tip, w, st, t) }
+                }
             }
         }
     }
@@ -75,9 +85,11 @@ pub fn hover_card<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, 
             v.col("layer", ui.Box { w: .Fill, h: .Fill, justify: .End }) { mut v =>
                 v.row("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 }, justify: .Center }) { mut v =>
                     let pad = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 4.0, right: 0.0, bottom: 0.0 } })
-                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: width }, h: .Hug }) { mut v =>
-                        let st = v.style(ui.Style { blocks_input: false, ..popover_surface(t, 16.0) })
-                        v.col("content", ui.Box { style: st, gap: 8.0 }) { mut v => content(mut v) }
+                    v.row("pin", ui.Box { w: .Fixed { pt: 0.0 }, h: .Hug, justify: .Center }) { mut v =>
+                        v.col("float", ui.Box { style: pad, w: .Fixed { pt: width }, h: .Hug }) { mut v =>
+                            let st = v.style(ui.Style { blocks_input: false, ..popover_surface(t, 16.0) })
+                            v.col("content", ui.Box { style: st, gap: 8.0 }) { mut v => content(mut v) }
+                        }
                     }
                 }
             }

@@ -107,9 +107,11 @@ pub fn floating<Msg: std.Clone + std.Storable>(
                 v.row("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 }, justify: along }) { mut v =>
                     if f.dismiss_outside { outside(mut v, on_close.clone()) }
                     let pad = v.style(ui.Style { overlay: true, pad: ui.Insets { left: 0.0, top: f.offset, right: 0.0, bottom: 0.0 } })
-                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width }, h: .Hug }) { mut v =>
-                        v.key(.Escape, ui.Mods {}, on_close.clone())
-                        panel(mut v)
+                    v.row("pin", ui.Box { w: .Fixed { pt: 0.0 }, h: .Hug, justify: along }) { mut v =>
+                        v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width }, h: .Hug }) { mut v =>
+                            v.key(.Escape, ui.Mods {}, on_close.clone())
+                            panel(mut v)
+                        }
                     }
                 }
             }
@@ -117,9 +119,11 @@ pub fn floating<Msg: std.Clone + std.Storable>(
                 v.col("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 }, justify: .End, align: cross }) { mut v =>
                     if f.dismiss_outside { outside(mut v, on_close.clone()) }
                     let pad = v.style(ui.Style { overlay: true, pad: ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: f.offset } })
-                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width }, h: .Hug }) { mut v =>
-                        v.key(.Escape, ui.Mods {}, on_close.clone())
-                        panel(mut v)
+                    v.row("pin", ui.Box { w: .Fixed { pt: 0.0 }, h: .Hug, justify: along }) { mut v =>
+                        v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width }, h: .Hug }) { mut v =>
+                            v.key(.Escape, ui.Mods {}, on_close.clone())
+                            panel(mut v)
+                        }
                     }
                 }
             }
@@ -127,9 +131,11 @@ pub fn floating<Msg: std.Clone + std.Storable>(
                 v.col("anchor", ui.Box { w: .Fixed { pt: 0.0 }, h: .Fill, justify: along }) { mut v =>
                     if f.dismiss_outside { outside(mut v, on_close.clone()) }
                     let pad = v.style(ui.Style { overlay: true, pad: ui.Insets { left: f.offset, top: 0.0, right: 0.0, bottom: 0.0 } })
-                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width + f.offset }, h: .Hug }) { mut v =>
-                        v.key(.Escape, ui.Mods {}, on_close.clone())
-                        panel(mut v)
+                    v.col("pin", ui.Box { w: .Hug, h: .Fixed { pt: 0.0 }, justify: along }) { mut v =>
+                        v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width + f.offset }, h: .Hug }) { mut v =>
+                            v.key(.Escape, ui.Mods {}, on_close.clone())
+                            panel(mut v)
+                        }
                     }
                 }
             }
@@ -137,9 +143,11 @@ pub fn floating<Msg: std.Clone + std.Storable>(
                 v.col("anchor", ui.Box { w: .Fixed { pt: 0.0 }, h: .Fill, justify: along, align: .End }) { mut v =>
                     if f.dismiss_outside { outside(mut v, on_close.clone()) }
                     let pad = v.style(ui.Style { overlay: true, pad: ui.Insets { left: 0.0, top: 0.0, right: f.offset, bottom: 0.0 } })
-                    v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width + f.offset }, h: .Hug }) { mut v =>
-                        v.key(.Escape, ui.Mods {}, on_close.clone())
-                        panel(mut v)
+                    v.col("pin", ui.Box { w: .Hug, h: .Fixed { pt: 0.0 }, justify: along, align: .End }) { mut v =>
+                        v.col("float", ui.Box { style: pad, w: .Fixed { pt: f.width + f.offset }, h: .Hug }) { mut v =>
+                            v.key(.Escape, ui.Mods {}, on_close.clone())
+                            panel(mut v)
+                        }
                     }
                 }
             }

@@ -5,7 +5,7 @@
 **shadcn/ui for the Blood programming language.**
 Native, accessible UI components with zero-allocation frames, ~1.5 MB binaries and headless tests.
 
-**[Website](https://dazacode.github.io/bloodcn/)** · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Components](#components)
+**[Live demo](https://dazacode.github.io/bloodcn/demo/)** · **[Website](https://dazacode.github.io/bloodcn/)** · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Components](#components)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Blood 0.0.23](https://img.shields.io/badge/blood-0.0.23-dc143c.svg)](https://github.com/anomalyco/blood)
@@ -20,6 +20,8 @@ Native, accessible UI components with zero-allocation frames, ~1.5 MB binaries a
 bloodcn is a port of [shadcn/ui](https://github.com/shadcn-ui/ui), the popular React and Tailwind component collection, to [Blood](https://github.com/anomalyco/blood). Blood is a compiled, memory-safe language with a native GPU UI toolkit (`pkg/ui`). The components are the same ones you know (Button, Card, Dialog, Command, Select, Sidebar, Calendar, Chart and the rest), with the same design tokens, spacing, radii and themes. They are rebuilt as plain Blood functions, so there is no DOM, no JavaScript runtime and no CSS engine.
 
 It is meant for anyone building desktop apps, tools, dashboards or other UI-heavy software in Blood who wants shadcn's look and conventions out of the box.
+
+**[Try it in your browser →](https://dazacode.github.io/bloodcn/demo/)** The whole gallery is compiled from the same Blood code to 1.36 MB of WebAssembly. Blood does the layout, input, focus and animation, and the browser only draws (WebGPU, or Canvas 2D as a fallback).
 
 > [!WARNING]
 > **Blood is early pre-alpha.** It will change a lot, with no backward compatibility before 1.0, so code can break between versions. The ownership/memory-safety checker has known gaps, and the crypto/TLS code is unaudited. Don't use it for production work. The Blood maintainers don't accept outside pull requests, only issues. bloodcn is pinned to Blood **0.0.23**.
@@ -43,11 +45,12 @@ Blood advertises fast, small, allocation-free, testable native UI. bloodcn check
 
 | Claim | Measured here |
 | --- | --- |
-| Small binaries | Full gallery (all 61 components, 16 themes): **1.87 MB**. Minimal example app: **1.47 MB**. |
+| Small binaries | Full gallery (all 61 components, 16 themes): **1.89 MB**. Minimal example app: **1.47 MB**. The same gallery as WebAssembly: **1.36 MB** (about 0.46 MB gzipped). |
 | Fast frames | Headless Metal frame submit of about **1 ms** p50 for a full gallery page at 2x scale (Apple Silicon). |
 | Zero-allocation frames | A test rebuilds every gallery page, light and dark, and asserts **0 heap allocations** per warm frame. |
 | Headless testability | Clicks, keys, focus and dismissal are tested without a window or GPU, using `ui.Scene` and `ui.FakeShell`. |
 | Native, no runtime | One static executable. No Electron, no webview, no JS engine. |
+| Runs on the web too | The [live demo](https://dazacode.github.io/bloodcn/demo/) is the gallery compiled for `wasm32` with Blood's `ui.web` host. |
 
 ## Screenshots
 
@@ -233,11 +236,22 @@ bloodcn/
 └── workspace.blood
 ```
 
+## Web build
+
+The [live demo](https://dazacode.github.io/bloodcn/demo/) is the `web` workspace member: `web/frame.blood` exports the gallery through `ui.web.Surface`, and `docs/demo/` holds the page, the compiled `surface.wasm` and the JavaScript host. To rebuild it you need `wasm-ld` (`brew install lld`, or point `BLOOD_WASM_LD` at any `wasm-ld`):
+
+```sh
+sh web/build.sh                         # writes docs/demo/surface.wasm
+cd docs && python3 -m http.server 8000  # then open http://localhost:8000/demo/
+```
+
+The host files in `docs/demo/` come from Blood's `pkg/ui/web/js` at v0.0.23 (MIT). They carry a few small fixes, each marked `bloodcn:` in the source and listed in [docs/demo/NOTICE.md](docs/demo/NOTICE.md).
+
 ## Roadmap
 
 - Port the newer shadcn registry additions found in the latest bases: Code Block, Questionnaire, Trace.
 - Collision-aware placement for popovers and menus.
-- A web build through Blood's `ui.web` package. The library already compiles for `wasm32-wasip1`; linking needs `wasm-ld` (`brew install lld`).
+- Web: multi-line text editing (Textarea) once Blood's `ui.web` host supports it. The live demo shows it read-only for now.
 - A `bloodcn add <component>` CLI that copies component sources into your project, like `npx shadcn add`.
 
 Issues and pull requests are welcome.

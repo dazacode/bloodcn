@@ -3,5 +3,6 @@
 /gallery/gallery
 /example/example
 *.wasm
+!/docs/demo/surface.wasm
 *.dylib
 *.o

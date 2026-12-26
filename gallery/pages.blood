@@ -101,7 +101,7 @@ pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                             shadcn.input(mut v, "input", "Email", s.email, shadcn.InputProps { placeholder: "m@example.com" }, t, set_email)
                         }
                         shadcn.form_item(mut v, "password", "Password", "", "", t) { mut v =>
-                            shadcn.input(mut v, "input", "Password", "", shadcn.InputProps { placeholder: "••••••••" }, t, set_search)
+                            shadcn.input(mut v, "input", "Password", s.password, shadcn.InputProps { placeholder: "••••••••" }, t, set_password)
                         }
                     }
                 }
@@ -179,7 +179,7 @@ pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 shadcn.field_set(mut v, "set", "Payment Method", "All transactions are secure and encrypted", t) { mut v =>
                     shadcn.field_group(mut v, "group") { mut v =>
                         shadcn.form_item(mut v, "name", "Name on Card", "", "", t) { mut v =>
-                            shadcn.input(mut v, "input", "Name on Card", s.search, shadcn.InputProps { placeholder: "Evil Rabbit" }, t, set_search)
+                            shadcn.input(mut v, "input", "Name on Card", s.card_name, shadcn.InputProps { placeholder: "Evil Rabbit" }, t, set_card_name)
                         }
                         shadcn.form_item(mut v, "email", "Email", "We'll never share your email.", if s.email.len() > 0 && !s.email.contains("@") { "Enter a valid email address." } else { "" }, t) { mut v =>
                             shadcn.input(mut v, "input", "Email", s.email, shadcn.InputProps { placeholder: "m@example.com", invalid: s.email.len() > 0 && !s.email.contains("@") }, t, set_email)
@@ -198,13 +198,20 @@ pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                     }
                     shadcn.input_group(mut v, "url", t) { mut v =>
                         shadcn.input_group_text(mut v, "proto", "https://", t)
-                        shadcn.input_group_input(mut v, "input", "URL", "", "example.com", t, set_search)
+                        shadcn.input_group_input(mut v, "input", "URL", s.url, "example.com", t, set_url)
                         shadcn.input_group_button(mut v, "copy", "Copy", "doc.on.doc", t, .Toast(1))
                     }
                 }
             }
             demo(mut v, "textarea", "Textarea", "Multi-line text with a shared document.", t) { mut v =>
-                if s.notes is .Some(n) { shadcn.textarea(mut v, "bio", "Bio", n, 96.0, t) }
+                if s.web {
+                    // The web host has no multi-line editor yet, so show the document read-only.
+                    v.col("bio_web", ui.Box { gap: 8.0 }) { mut v =>
+                        let fr = v.style(ui.Style { pad: ui.Insets.xy(12.0, 8.0), ..shadcn.input_frame(t, false, false) })
+                        v.col("box", ui.Box { style: fr, h: .Fixed { pt: 96.0 } }) { mut v => shadcn.p(mut v, "text", BIO, t) }
+                        shadcn.muted(mut v, "note", "Read-only here: Blood 0.0.23's web host can't edit multi-line text yet. The native build can.", t)
+                    }
+                } else if s.notes is .Some(n) { shadcn.textarea(mut v, "bio", "Bio", n, 96.0, t) }
             }
         } else if c == 1 {
             demo(mut v, "checks", "Checkbox", "", t) { mut v =>
@@ -294,7 +301,7 @@ pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 }, { mut v =>
                     shadcn.popover_header(mut v, "head", "Dimensions", "Set the dimensions for the layer.", t)
                     shadcn.form_item(mut v, "width", "Width", "", "", t) { mut v =>
-                        shadcn.input(mut v, "input", "Width", "100%", shadcn.InputProps { h: 32.0 }, t, set_search)
+                        shadcn.input(mut v, "input", "Width", s.width, shadcn.InputProps { h: 32.0 }, t, set_width)
                     }
                 })
             }
@@ -420,14 +427,14 @@ pub fn page_navigation(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                             shadcn.card_header(mut v, "h", "Account", "Make changes to your account here. Click save when you're done.", t)
                             shadcn.card_content(mut v, "c") { mut v =>
                                 shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
-                                    shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+                                    shadcn.input(mut v, "input", "Name", s.name, shadcn.InputProps {}, t, set_name)
                                 }
                             }
                         } else {
                             shadcn.card_header(mut v, "h", "Password", "Change your password here. After saving, you'll be logged out.", t)
                             shadcn.card_content(mut v, "c") { mut v =>
                                 shadcn.form_item(mut v, "current", "Current password", "", "", t) { mut v =>
-                                    shadcn.input(mut v, "input", "Current password", "", shadcn.InputProps {}, t, set_search)
+                                    shadcn.input(mut v, "input", "Current password", s.current, shadcn.InputProps {}, t, set_current)
                                 }
                             }
                         }
@@ -692,10 +699,10 @@ pub fn modals(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
         shadcn.dialog_header(mut v, "header", "Edit profile", "Make changes to your profile here. Click save when you're done.", t)
         v.col("fields", ui.Box { gap: 16.0 }) { mut v =>
             shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
-                shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+                shadcn.input(mut v, "input", "Name", s.name, shadcn.InputProps {}, t, set_name)
             }
             shadcn.form_item(mut v, "user", "Username", "", "", t) { mut v =>
-                shadcn.input(mut v, "input", "Username", "@peduarte", shadcn.InputProps {}, t, set_search)
+                shadcn.input(mut v, "input", "Username", s.username, shadcn.InputProps {}, t, set_username)
             }
         }
         shadcn.dialog_footer(mut v, "footer") { mut v =>
@@ -712,7 +719,7 @@ pub fn modals(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
         let pad = v.style(ui.Style { pad: ui.Insets.xy(16.0, 0.0) })
         v.col("fields", ui.Box { style: pad, gap: 16.0, h: .Fill }) { mut v =>
             shadcn.form_item(mut v, "name", "Name", "", "", t) { mut v =>
-                shadcn.input(mut v, "input", "Name", "Pedro Duarte", shadcn.InputProps {}, t, set_search)
+                shadcn.input(mut v, "input", "Name", s.name, shadcn.InputProps {}, t, set_name)
             }
         }
         shadcn.sheet_footer(mut v, "footer") { mut v =>

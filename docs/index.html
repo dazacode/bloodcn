@@ -36,6 +36,8 @@
   "programmingLanguage": "Blood",
   "license": "https://opensource.org/licenses/MIT",
   "image": "https://dazacode.github.io/bloodcn/screens/overview-dark.png",
+  "discussionUrl": "https://github.com/dazacode/bloodcn/issues",
+  "workExample": { "@type": "WebApplication", "name": "bloodcn live demo", "url": "https://dazacode.github.io/bloodcn/demo/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (WebAssembly)" },
   "keywords": "shadcn, shadcn/ui, Blood language, UI components, design system, native GUI",
   "author": {
     "@type": "Person",
@@ -66,6 +68,18 @@ h1 span{color:var(--primary)}
 .btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--border)}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{filter:brightness(1.1)}
 .btn.ghost:hover{background:#1a1a1a}
+a.pill{text-decoration:none;color:inherit}
+a.pill:hover{border-color:var(--primary)}
+.live-link{color:var(--primary)!important;font-weight:600}
+#live{padding-top:8px;padding-bottom:8px}
+.live{display:flex;align-items:center;gap:18px;padding:20px 24px;border:1px solid var(--primary);border-radius:12px;background:linear-gradient(90deg,rgba(220,20,60,.12),rgba(220,20,60,.03));color:inherit;text-decoration:none;line-height:1.55}
+.live:hover{background:linear-gradient(90deg,rgba(220,20,60,.2),rgba(220,20,60,.05))}
+.live .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 0 rgba(220,20,60,.7);animation:pulse 1.8s infinite}
+.live .txt{flex:1;color:#cfcfcf}.live .txt b{color:#fff}
+.live .go{flex:none;font-weight:700;color:#fff;white-space:nowrap}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(220,20,60,0)}100%{box-shadow:0 0 0 0 rgba(220,20,60,0)}}
+@media (max-width:720px){.live{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.live .dot{animation:none}}
 pre,code{font-family:var(--mono)}
 .install{margin:36px auto 0;max-width:560px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;font-size:14px;overflow-x:auto}
 .install .c{color:#6b6b6b}
@@ -99,17 +113,17 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#top"><span class="logo"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0c3.2 4.4 6 7.6 6 10.6A6 6 0 0 1 1 10.6C1 7.6 3.8 4.4 7 0z" fill="#fff"/></svg></span>bloodcn</a>
-  <nav><a href="#why" class="hide">Why</a><a href="#screens" class="hide">Screens</a><a href="#components">Components</a><a href="#start">Get started</a><a href="https://github.com/dazacode/bloodcn">GitHub</a></nav>
+  <nav><a href="demo/" class="live-link">Live demo</a><a href="#why" class="hide">Why</a><a href="#screens" class="hide">Screens</a><a href="#components">Components</a><a href="#start">Get started</a><a href="https://github.com/dazacode/bloodcn">GitHub</a></nav>
 </div></header>
 
 <main id="top">
 <div class="wrap hero">
-  <span class="pill"><b>new</b> 61 components · Blood 0.0.23 · MIT</span>
+  <a class="pill" href="demo/"><b>new</b> Run the whole gallery in your browser →</a>
   <h1>shadcn/ui for <span>Blood</span></h1>
   <p class="lead">bloodcn ports the components you already know from shadcn/ui to the Blood programming language as native GPU-drawn UI. There is no DOM, no JavaScript runtime and no CSS: you get one small binary, and every component is tested headless.</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/dazacode/bloodcn">View on GitHub</a>
-    <a class="btn ghost" href="#start">Get started</a>
+    <a class="btn primary" href="demo/">Try the live demo</a>
+    <a class="btn ghost" href="https://github.com/dazacode/bloodcn">View on GitHub</a>
   </div>
   <pre class="install"><span class="c"># clone, test, open the gallery</span>
 git clone https://github.com/dazacode/bloodcn
@@ -117,12 +131,20 @@ cd bloodcn &amp;&amp; blood test &amp;&amp; blood run gallery.main</pre>
   <div class="heroimg"><img src="screens/overview-dark.png" width="2880" height="1800" alt="bloodcn component gallery showing buttons, badges, a login card and alerts in the Blood dark theme"></div>
 </div>
 
+<section id="live"><div class="wrap">
+  <a class="live" href="demo/">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="txt"><b>The whole gallery runs in your browser.</b> The same Blood code as the native app, compiled to 1.36 MB of WebAssembly (about 0.5 MB gzipped). Blood does the layout, input, focus and animation. The browser only draws, using WebGPU or Canvas 2D. There's no React and no DOM widgets.</span>
+    <span class="go">Open the live demo →</span>
+  </a>
+</div></section>
+
 <section id="why"><div class="wrap">
   <h2>Small, fast, tested</h2>
   <p class="sub">These numbers come from this repository, not from a slide deck. They are measured on Apple Silicon with Blood 0.0.23.</p>
   <div class="stats">
     <div class="stat"><div class="n"><em>61</em></div><p>shadcn/ui components ported: all of the new-york-v4 registry</p></div>
-    <div class="stat"><div class="n">1.87<em> MB</em></div><p>the full gallery binary, with every component and theme</p></div>
+    <div class="stat"><div class="n">1.89<em> MB</em></div><p>the full native gallery binary, with every component and theme</p></div>
     <div class="stat"><div class="n">~1<em> ms</em></div><p>headless Metal frame submit for a full gallery page at 2x</p></div>
     <div class="stat"><div class="n"><em>0</em> allocs</div><p>heap allocations per warm frame, asserted on every page in light and dark</p></div>
   </div>

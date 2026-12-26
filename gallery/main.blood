@@ -33,6 +33,7 @@ pub enum Msg {
     Click
     Email(str)
     Search(str)
+    Field(u64, str)
     Otp(str)
     Check(u64)
     Switch(u64)
@@ -73,6 +74,13 @@ pub struct State {
     pub clicks: u64 = 0
     pub email: str = ""
     pub search: str = ""
+    pub password: str = ""
+    pub card_name: str = ""
+    pub url: str = ""
+    pub width: str = "100%"
+    pub name: str = "Pedro Duarte"
+    pub username: str = "@peduarte"
+    pub current: str = ""
     pub otp: str = "12"
     pub checks: u64 = 1
     pub switches: u64 = 1
@@ -101,6 +109,8 @@ pub struct State {
     pub row: Option<u64> = .None
     pub rtl: bool = false
     pub notes: Option<shadcn.TextareaState> = .None
+    /// Set by the browser build: Blood 0.0.23's web host does not draw multi-line editors yet.
+    pub web: bool = false
 }
 
 pub const BASES: [str; 8] = ["Neutral", "Stone", "Zinc", "Mauve", "Olive", "Mist", "Taupe", "Blood"]
@@ -144,6 +154,15 @@ pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> 
         .Click => s.clicks += 1
         .Email(e) => s.email = move e
         .Search(q) => s.search = move q
+        .Field(id, x) => match id {
+            0 => s.password = move x
+            1 => s.card_name = move x
+            2 => s.url = move x
+            3 => s.width = move x
+            4 => s.name = move x
+            5 => s.username = move x
+            _ => s.current = move x
+        }
         .Otp(o) => s.otp = move o
         .Check(i) => s.checks = s.checks ^ (1 << i)
         .Switch(i) => s.switches = s.switches ^ (1 << i)
@@ -201,8 +220,18 @@ pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> 
     move cmds
 }
 
+pub const BIO: str = "I build interfaces in Blood. Fast, small, and tested headless."
+
 priv fn set_email(move e: str) -> Msg { .Email(move e) }
 priv fn set_search(move q: str) -> Msg { .Search(move q) }
+// Each demo field keeps its own text, so typing in one never echoes into another.
+priv fn set_password(move x: str) -> Msg { .Field(0, move x) }
+priv fn set_card_name(move x: str) -> Msg { .Field(1, move x) }
+priv fn set_url(move x: str) -> Msg { .Field(2, move x) }
+priv fn set_width(move x: str) -> Msg { .Field(3, move x) }
+priv fn set_name(move x: str) -> Msg { .Field(4, move x) }
+priv fn set_username(move x: str) -> Msg { .Field(5, move x) }
+priv fn set_current(move x: str) -> Msg { .Field(6, move x) }
 priv fn set_otp(move o: str) -> Msg { .Otp(move o) }
 priv fn set_query(move q: str) -> Msg { .Query(move q) }
 
@@ -288,13 +317,14 @@ priv fn header(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             let crumbs: [str; 2] = ["Gallery", PAGES[s.page]]
             shadcn.breadcrumb(mut v, "crumbs", crumbs, t, { _ => .Page(0) })
         }
-        shadcn.select(mut v, "base", "Base", BASES, .Some(s.base), s.open == BASE_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(BASE_SELECT), { i => .SetBase(i) })
-        shadcn.select(mut v, "accent", "Accent", ACCENTS, .Some(s.accent), s.open == ACCENT_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(ACCENT_SELECT), { i => .SetAccent(i) })
+        let narrow = v.vp().w < 760.0
+        if !narrow { shadcn.select(mut v, "base", "Base", BASES, .Some(s.base), s.open == BASE_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(BASE_SELECT), { i => .SetBase(i) })
+        shadcn.select(mut v, "accent", "Accent", ACCENTS, .Some(s.accent), s.open == ACCENT_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(ACCENT_SELECT), { i => .SetAccent(i) }) }
         shadcn.tooltip(mut v, "dark_tip", if s.dark { "Switch to light" } else { "Switch to dark" }, .Bottom, t) { mut v =>
             shadcn.button(mut v, "dark", "Toggle theme", shadcn.ButtonProps { variant: .Outline, size: .IconSm, icon: if s.dark { "sun.max" } else { "moon" } }, t, .ToggleDark)
         }
         shadcn.button(mut v, "search", "Search…", shadcn.ButtonProps { variant: .Outline, size: .Sm, icon: "magnifyingglass" }, t, .Open(COMMAND))
-        shadcn.kbd(mut v, "k", "⌘K", t)
+        if !narrow { shadcn.kbd(mut v, "k", "⌘K", t) }
     }
     shadcn.separator(mut v, "header_rule", t)
 }
@@ -310,7 +340,12 @@ pub fn demo(mut v: ui.View<Msg>, key: str, title: str, description: str, t: shad
 /// Tiles in three equal columns on wide windows (`2xl:grid-cols-3`), two otherwise; in two
 /// columns the third column's tiles follow the second's.
 pub fn columns(mut v: ui.View<Msg>, key: str, body: |mut ui.View<Msg>, u64| -> ()) {
-    if v.vp().w >= 1600.0 {
+    if v.vp().w < 760.0 {
+        // Phones and narrow windows: one column, in reading order.
+        v.col(key, ui.Box { gap: 16.0 }) { mut v =>
+            for c in 0..3u64 { body(mut v, c) }
+        }
+    } else if v.vp().w >= 1600.0 {
         let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
         v.grid(key, ui.Box { gap: 16.0, align: .Start }, cols) { mut v =>
             for c in 0..3u64 {
@@ -355,6 +390,6 @@ pub fn main() -> u8 {
     let (page, dark, base, accent, open) = provide { std.sys.Host } {
         (parse_env("SHADCN_PAGE", 0), parse_env("SHADCN_DARK", 1), parse_env("SHADCN_BASE", 7), parse_env("SHADCN_ACCENT", 0), parse_env("SHADCN_OPEN", 0))
     }
-    let s = State { page, dark: dark != 0, base, accent, open, notes: shadcn.TextareaState.new("gallery.bio", "I build interfaces in Blood. Fast, small, and tested headless.") }
+    let s = State { page, dark: dark != 0, base, accent, open, notes: shadcn.TextareaState.new("gallery.bio", BIO.clone()) }
     provide { ui.WindowHost } { ui.run("shadcn/ui for Blood", 1440.0, 900.0, move s, draw, on) }
 }

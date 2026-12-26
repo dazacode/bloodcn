@@ -102,7 +102,7 @@ test "select opens, picks an option and closes; Escape closes too" {
     w.input_with(mut s, .Up { x, y }, d_select, ton)
     assert s.open
     let _ = w.step_with(s, mut sh, ui.OutlineText {}, d_select)
-    let item = ui.key("root").child("fruit").child("layer").child("anchor").child("float").child("content").child("scroll").index(1).child("item")
+    let item = ui.key("root").child("fruit").child("layer").child("anchor").child("pin").child("float").child("content").child("scroll").index(1).child("item")
     let (ix, iy) = center(w, item)
     w.input_with(mut s, .Down { x: ix, y: iy }, d_select, ton)
     w.input_with(mut s, .Up { x: ix, y: iy }, d_select, ton)
