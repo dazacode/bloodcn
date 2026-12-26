@@ -26,6 +26,8 @@ pub fn step_surface(
 ) -> u32 {
     let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
     defer { std.hot.box_put<State>(handle, move s) }
+    // The host marks a right-click or long press with the control bit, which `Surface` drops.
+    if kind == ui.engine.EV_DOWN { s.model.secondary = mods & 8u32 != 0u32 }
     let h = s.surface.step_with(mut s.model, now_ns, kind, mods, a, b, gallery.draw, gallery.on)
     ui.web.write_header(h, mut header)
 }

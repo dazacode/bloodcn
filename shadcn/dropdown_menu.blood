@@ -18,19 +18,31 @@ pub struct ContextMenuState {
     pub open: bool = false
     pub x: f32 = 0.0
     pub y: f32 = 0.0
+    /// For hosts that don't report which button was pressed (`ui.web` in Blood 0.0.23): send
+    /// `open_at` for every press, and let the app keep only the secondary ones.
+    pub any_press: bool = false
 }
 
 /// `<ContextMenu>`: an area (`w` x `h`) that opens a menu at the pointer on a secondary
-/// click (right-click, or control-click on macOS). `open_at(x, y)` asks the app to open it there.
+/// click (right-click, control-click on macOS, or a long press in the browser host). Escape and
+/// outside clicks send `on_close`. `open_at(x, y)` asks the app to open it there.
 pub fn context_menu<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: ContextMenuState, width: f32, on_close: Msg, t: Theme, open_at: (f32, f32) -> Msg, area: |mut ui.View<Msg>| -> (), content: |mut ui.View<Msg>| -> ()) {
     v.stack(key, ui.Box { w: .Hug, h: .Hug }) { mut v =>
         v.col("area", ui.Box { w: .Hug, h: .Hug }) { mut v =>
-            v.on_input { move ev =>
-                if ev.kind is .Down { button, clicks } {
-                    let secondary = !(button is .Left) || ev.mods.ctrl
-                    if secondary { return .Send(open_at(ev.x - ev.rect.x, ev.y - ev.rect.y)) }
+            if s.any_press {
+                // A drag target reads as a button, but only a secondary press does anything here.
+                v.decorative()
+                v.on_drag { ev: ui.DragEvent =>
+                    if ev.kind is .Start { .Some(open_at(ev.start_x - ev.rect.x, ev.start_y - ev.rect.y)) } else { .None }
                 }
-                .Pass
+            } else {
+                v.on_input { move ev =>
+                    if ev.kind is .Down { button, clicks } {
+                        let secondary = !(button is .Left) || ev.mods.ctrl
+                        if secondary { return .Send(open_at(ev.x - ev.rect.x, ev.y - ev.rect.y)) }
+                    }
+                    .Pass
+                }
             }
             area(mut v)
         }
@@ -38,6 +50,7 @@ pub fn context_menu<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str
             let pad = v.style(ui.Style { pad: ui.Insets { left: s.x, top: s.y, right: 0.0, bottom: 0.0 } })
             v.col("layer", ui.Box { style: pad, w: .Fill, h: .Fill }) { mut v =>
                 v.row("anchor", ui.Box { w: .Fill, h: .Fixed { pt: 0.0 } }) { mut v =>
+                    outside(mut v, on_close.clone())
                     v.col("float", ui.Box { w: .Fixed { pt: width }, h: .Hug }) { mut v =>
                         v.key(.Escape, ui.Mods {}, on_close.clone())
                         menu_panel(mut v, "content", 0.0, t) { mut v => content(mut v) }

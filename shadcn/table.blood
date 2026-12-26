@@ -41,15 +41,17 @@ pub fn table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], cols: [ui.GridT
         }
         if caption != "" {
             let cap = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 16.0, right: 0.0, bottom: 0.0 } })
-            v.row("caption", ui.Box { style: cap, justify: .Center }) { mut v =>
-                text(mut v, "text", caption, t, 14.0, ui.FACE_REGULAR, t.muted_foreground)
+            v.row("caption", ui.Box { style: cap }) { mut v =>
+                let cst = v.style(ui.Style { font: ui.Font.aligned(14.0, t.face(ui.FACE_REGULAR), .Center), color: .Some(t.muted_foreground) })
+                v.text_box("text", caption, .Fill, .Hug, cst)
             }
         }
     }
 }
 
-/// A body cell of plain text; `right` aligns it to the end (`text-right`), `bold` is `font-medium`.
+/// A body cell of plain text on one line (`whitespace-nowrap`); `right` aligns it to the end (`text-right`), `bold` is `font-medium`.
 pub fn table_text<Msg>(mut v: ui.View<Msg>, key: str, s: str, right: bool, bold: bool, t: Theme) {
-    let st = v.style(ui.Style { font: ui.Font.aligned(14.0, t.face(if bold { ui.FACE_MEDIUM } else { ui.FACE_REGULAR }), if right { .Right } else { .Left }), color: .Some(t.foreground) })
-    v.text_box(key, s, .Fill, .Hug, st)
+    v.row(key, ui.Box { justify: if right { .End } else { .Start } }) { mut v =>
+        text(mut v, "text", s, t, 14.0, if bold { ui.FACE_MEDIUM } else { ui.FACE_REGULAR }, t.foreground)
+    }
 }

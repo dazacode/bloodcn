@@ -112,6 +112,8 @@ pub struct State {
     pub notes: Option<shadcn.TextareaState> = .None
     /// Set by the browser build: Blood 0.0.23's web host does not draw multi-line editors yet.
     pub web: bool = false
+    /// Also set by the browser build: whether the last press was a right-click or a long press.
+    pub secondary: bool = false
 }
 
 pub const BASES: [str; 8] = ["Neutral", "Stone", "Zinc", "Mauve", "Olive", "Mist", "Taupe", "Blood"]
@@ -213,7 +215,7 @@ pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> 
             }
         }
         .Resize(ev) => s.split.drag(ev, false)
-        .Ctx(x, y) => { s.ctx = shadcn.ContextMenuState { open: true, x, y }; s.open = NONE }
+        .Ctx(x, y) => if !s.web || s.secondary { s.ctx = shadcn.ContextMenuState { open: true, x, y }; s.open = NONE }
         .Remove(i) => s.files = s.files & (std.u64.MAX ^ (1 << i))
         .Row(r) => s.row = if s.row is .Some(x) && x == r { .None } else { .Some(r) }
         .Rtl => s.rtl = !s.rtl

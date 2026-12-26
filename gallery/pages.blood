@@ -369,13 +369,14 @@ pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 })
             }
         } else if c == 1 {
-            demo(mut v, "context", "Context Menu", "Right-click (or control-click) the area.", t) { mut v =>
+            demo(mut v, "context", "Context Menu", "Right-click the area, or press and hold it on a touch screen.", t) { mut v =>
                 // On a phone, keep the menu inside the area rather than running off the window.
-                let at = if shadcn.below(v, shadcn.SM) { shadcn.ContextMenuState { x: std.num.min(s.ctx.x, fit(v, 300.0) - 208.0), ..s.ctx } } else { s.ctx }
+                let x = if shadcn.below(v, shadcn.SM) { std.num.min(s.ctx.x, fit(v, 300.0) - 208.0) } else { s.ctx.x }
+                let at = shadcn.ContextMenuState { x, any_press: s.web, ..s.ctx }
                 shadcn.context_menu(mut v, "ctx", at, 208.0, .Close, t, { x, y => .Ctx(x, y) }, { mut v =>
                     let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_md(), corners: .Rounded })
                     v.row("area", ui.Box { style: st, w: .Fixed { pt: fit(v, 300.0) }, h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
-                        shadcn.text(mut v, "hint", "Right click here", t, 14.0, ui.FACE_REGULAR, t.foreground)
+                        shadcn.text(mut v, "hint", if shadcn.below(v, shadcn.SM) { "Long press here" } else { "Right click here" }, t, 14.0, ui.FACE_REGULAR, t.foreground)
                     }
                 }, { mut v =>
                     shadcn.menu_item(mut v, "back", "Back", shadcn.ItemProps { inset: true, shortcut: "⌘[" }, t, .Close)

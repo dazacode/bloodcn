@@ -89,7 +89,7 @@ pub struct Float {
 
 /// A catch-all backdrop centered on the anchor and large enough to cover any window. It sends
 /// `on_close` for clicks outside the panel, the way Radix's DismissableLayer does.
-priv fn outside<Msg>(mut v: ui.View<Msg>, move on_close: Msg) {
+pub fn outside<Msg>(mut v: ui.View<Msg>, move on_close: Msg) {
     let st = v.style(ui.Style { overlay: true, blocks_input: true, bg: .Some(ui.Color.clear()) })
     v.col("outside", ui.Box { w: .Fixed { pt: 0.0 }, h: .Fixed { pt: 0.0 }, justify: .Center, align: .Center }) { mut v =>
         v.col("scrim", ui.Box { style: st, w: .Fixed { pt: 16384.0 }, h: .Fixed { pt: 16384.0 } }) { mut v =>

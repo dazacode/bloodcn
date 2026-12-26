@@ -1126,12 +1126,36 @@ export async function start(opts = {}) {
     const PAN_SLOP = 8
     let pan = null
     let fling = 0
+    // A long press or right-click is Blood's secondary click, which it reads as control-click. Skipped
+    // over controls, so holding a button or slider keeps working.
+    const HOLD_MS = 500
+    const MOD_CTRL = 8
+    let hold = 0
+    const stopHold = () => { if (hold) clearTimeout(hold); hold = 0 }
+    cleanups.push(stopHold)
+    const overControl = e => [access, accessOverlay].some(c => [...c.querySelectorAll('button, input')].some(n => {
+      const r = n.getBoundingClientRect()
+      return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom
+    }))
+    const secondaryClick = pt => {
+      if (!pt) return
+      releasePointer()
+      send(ev.cancel)
+      send(ev.down, MOD_CTRL, pt[0], pt[1])
+      send(ev.up, MOD_CTRL, pt[0], pt[1])
+    }
+    listen(surface, 'contextmenu', e => { if (!isInputElement(e.target)) e.preventDefault() })
     const stopFling = () => { if (fling) cancelAnimationFrame(fling); fling = 0 }
     cleanups.push(stopFling)
     const panBy = (at, dy) => { if (dy) dispatchScroll(at, 0, clampI32(dy * 16)) }
     const panStart = e => {
       stopFling()
+      stopHold()
       if (e.pointerType !== 'touch' || !e.isPrimary) return
+      if (!overControl(e)) {
+        const at = readPoint(e)
+        hold = setTimeout(() => { hold = 0; pan = null; if (!tornDown && !ui.dead) secondaryClick(at) }, HOLD_MS)
+      }
       pan = { id: e.pointerId, at: readPoint(e), x: e.clientX, y: e.clientY, last: e.clientY, t: e.timeStamp, v: 0, on: false }
     }
     const panMove = e => {
@@ -1139,6 +1163,7 @@ export async function start(opts = {}) {
       if (!pan.on) {
         const dx = Math.abs(e.clientX - pan.x), dy = Math.abs(e.clientY - pan.y)
         if (Math.max(dx, dy) < PAN_SLOP) return true
+        stopHold()
         if (dx > dy || !pan.at) { pan = null; return false }
         pan.on = true
         if (pointer !== null) { releasePointer(); send(ev.cancel) }
@@ -1154,6 +1179,7 @@ export async function start(opts = {}) {
       return true
     }
     const panEnd = e => {
+      stopHold()
       if (!pan || e.pointerId !== pan.id) return false
       const { on, at, t } = pan
       let v = e.type === 'pointerup' && e.timeStamp - t < 60 ? pan.v : 0
@@ -1182,6 +1208,11 @@ export async function start(opts = {}) {
       lastInputWasPointer = true
       access.classList.add('pointer-focus')
       accessOverlay.classList.add('pointer-focus')
+      if (pointer === null && e.isPrimary && !isInputElement(e.target) && (e.button === 2 || (e.button === 0 && e.ctrlKey))) {
+        e.preventDefault()
+        if (!overControl(e)) secondaryClick(readPoint(e))
+        return
+      }
       if (pointer !== null || e.button !== 0 || !e.isPrimary) return
       if (isInputElement(e.target)) {
         if (point(ev.down, e)) send(ev.cancel)
