@@ -29,15 +29,15 @@ pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t
 pub fn checkbox_with<Msg>(mut v: ui.View<Msg>, key: str, label: str, description: str, checked: bool, disabled: bool, t: Theme, move msg: Msg) {
     let st = v.style(ui.Style { opacity: if disabled { 0.5 } else { 1.0 } })
     let id = v.scope_id().child(key)
-    v.row(key, ui.Box { style: st, w: .Hug, gap: 8.0, align: if description == "" { .Center } else { .Start } }) { mut v =>
+    v.row(key, ui.Box { style: st, w: if description == "" { .Hug } else { .Fill }, gap: 8.0, align: if description == "" { .Center } else { .Start } }) { mut v =>
         if disabled { let _ = move msg; v.describe(ui.DISABLED, label) } else { v.on_click(move msg) }
         v.describe_switch(checked)
         let ring = v.style(ui.Style { focus_for: id, radius: 4.0 })
         v.row("box_wrap", ui.Box { style: ring, w: .Hug }) { mut v => checkbox_box(mut v, "box", checked, false, t) }
         if label != "" || description != "" {
-            v.col("text", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            v.col("text", ui.Box { w: if description == "" { .Hug } else { .Fill }, gap: 6.0 }) { mut v =>
                 if label != "" { label_text(mut v, label, t) }
-                if description != "" { text(mut v, "description", description, t, 14.0, ui.FACE_REGULAR, t.muted_foreground) }
+                if description != "" { para(mut v, "description", description, t, 14.0, ui.FACE_REGULAR, t.muted_foreground) }
             }
         }
     }

@@ -6,6 +6,21 @@
 /// measurement pass and no allocation, and never pushes the surrounding layout.
 namespace shadcn
 
+/// Tailwind's breakpoints, which shadcn's responsive classes (`sm:`, `md:`...) are written against.
+pub const SM: f32 = 640.0
+pub const MD: f32 = 768.0
+
+/// Whether the window is narrower than `breakpoint` (`max-sm:` is `below(v, SM)`).
+pub fn below<Msg>(v: ui.View<Msg>, breakpoint: f32) -> bool { v.vp().w < breakpoint }
+
+/// `useIsMobile()`: narrower than `md`, where the sidebar becomes a sheet.
+pub fn is_mobile<Msg>(v: ui.View<Msg>) -> bool { below(v, MD) }
+
+/// `width`, but at most the window less `margin` (`max-w-[calc(100%-2rem)]` is a margin of 32).
+pub fn fit_window<Msg>(v: ui.View<Msg>, width: f32, margin: f32) -> f32 {
+    std.num.min(width, std.num.max(v.vp().w - margin, 0.0))
+}
+
 /// Which edge of the trigger a floating panel opens from (Radix `side`).
 @derive(Copy, Eq, Show)
 pub enum Side { Top, Right, Bottom, Left }

@@ -45,7 +45,8 @@ pub struct DaySelection {
 /// Days in the selection are `bg-primary` (range middles `bg-accent`), `today` is `bg-accent`.
 /// `pick(date)` is sent for a click.
 pub fn calendar<Msg>(mut v: ui.View<Msg>, key: str, month: Date, sel: DaySelection, today: Date, t: Theme, nav: i64 -> Msg, pick: Date -> Msg) {
-    let cell: f32 = 32.0
+    // `size-8`, a little smaller where a phone is too narrow for seven of them in a card.
+    let cell: f32 = if below(v, 360.0) { 28.0 } else { 32.0 }
     let st = v.style(ui.Style { bg: .Some(t.background), border_w: 1.0, border: .Some(t.border), radius: t.radius_md(), corners: .Rounded, pad: ui.Insets.all(12.0) })
     v.col(key, ui.Box { style: st, w: .Hug, gap: 16.0 }) { mut v =>
         v.row("caption", ui.Box { w: .Fixed { pt: cell * 7.0 }, h: .Fixed { pt: cell }, align: .Center }) { mut v =>

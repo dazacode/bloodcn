@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>bloodcn live demo — shadcn/ui running in Blood + WebAssembly</title>
-<meta name="description" content="The complete bloodcn component gallery (shadcn/ui for the Blood programming language) running live in your browser as 1.36 MB of WebAssembly. No DOM UI, no React: Blood does layout, input and animation; WebGPU or Canvas draws it.">
+<meta name="description" content="The complete bloodcn component gallery (shadcn/ui for the Blood programming language) running live in your browser as 1.37 MB of WebAssembly. No DOM UI, no React: Blood does layout, input and animation; WebGPU or Canvas draws it.">
 <link rel="canonical" href="https://dazacode.github.io/bloodcn/demo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="bloodcn live demo — shadcn/ui in Blood, running in your browser">
-<meta property="og:description" content="The full component gallery as 1.36 MB of WebAssembly. Click around: dialogs, command palette, forms, charts, 16 themes.">
+<meta property="og:description" content="The full component gallery as 1.37 MB of WebAssembly. Click around: dialogs, command palette, forms, charts, 16 themes.">
 <meta property="og:url" content="https://dazacode.github.io/bloodcn/demo/">
 <meta property="og:image" content="https://dazacode.github.io/bloodcn/screens/overview-dark.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,23 +30,25 @@
   #surface { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #0a0a0a;
     user-select: none; touch-action: none }
   canvas, #access, #access-overlay, :is(#access, #access-overlay) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-  #surface :is(#access, #access-overlay) input { position: absolute; top: 0; left: 0; pointer-events: auto; user-select: text; touch-action: auto;
+  #surface :is(#access, #access-overlay) input { position: absolute; top: 0; left: 0; pointer-events: auto; user-select: text; touch-action: none;
     background: transparent; border: 0; padding: 0 12px; font: 14px var(--bloodcn-font, system-ui); color: var(--bloodcn-ink, #efeff1) !important; caret-color: #dc143c !important;
     border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none }
+  /* InputOTP draws its own slots over one hidden field. */
+  #surface :is(#access, #access-overlay) input[aria-label="One-time password"] { color: transparent !important; caret-color: transparent !important }
   :is(#access, #access-overlay) button { background: none; padding: 0; border: none; border-radius: 6px; color: transparent }
   :is(#access, #access-overlay) button:focus-visible { outline: 1.5px solid #dc143c; outline-offset: -3px; border-radius: 8px }
   :is(#access, #access-overlay).pointer-focus :is(input, button):focus { outline: none }
   #error { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); max-width: 560px; padding: 16px 20px; border-radius: 10px;
     border: 1px solid #5c1020; background: #1a0508; color: #ffb3c0; z-index: 6; line-height: 1.5 }
   #error a { color: #fff }
-  @media (max-width: 760px) { .tag { display: none } }
+  @media (max-width: 767px) { .tag { display: none } #surface :is(#access, #access-overlay) input { font-size: 16px } }
   @media (max-width: 520px) { #status { display: none } .links a:first-child { display: none } }
 </style>
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="../"><span class="logo"><svg width="11" height="13" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0c3.2 4.4 6 7.6 6 10.6A6 6 0 0 1 1 10.6C1 7.6 3.8 4.4 7 0z" fill="#fff"/></svg></span>bloodcn</a>
-  <span class="tag">Live demo: the <b>whole gallery</b> is <b>1.36 MB of WebAssembly</b> compiled from Blood. No React, no DOM widgets.</span>
+  <span class="tag">Live demo: the <b>whole gallery</b> is <b>1.37 MB of WebAssembly</b> compiled from Blood. No React, no DOM widgets.</span>
   <span id="status" role="status">loading…</span>
   <nav class="links"><a href="../">Home</a><a href="https://github.com/dazacode/bloodcn">GitHub</a></nav>
 </header>

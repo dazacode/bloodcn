@@ -21,7 +21,7 @@ bloodcn is a port of [shadcn/ui](https://github.com/shadcn-ui/ui), the popular R
 
 It is meant for anyone building desktop apps, tools, dashboards or other UI-heavy software in Blood who wants shadcn's look and conventions out of the box.
 
-**[Try it in your browser →](https://dazacode.github.io/bloodcn/demo/)** The whole gallery is compiled from the same Blood code to 1.36 MB of WebAssembly. Blood does the layout, input, focus and animation, and the browser only draws (WebGPU, or Canvas 2D as a fallback).
+**[Try it in your browser →](https://dazacode.github.io/bloodcn/demo/)** The whole gallery is compiled from the same Blood code to 1.37 MB of WebAssembly. Blood does the layout, input, focus and animation, and the browser only draws (WebGPU, or Canvas 2D as a fallback).
 
 > [!WARNING]
 > **Blood is early pre-alpha.** It will change a lot, with no backward compatibility before 1.0, so code can break between versions. The ownership/memory-safety checker has known gaps, and the crypto/TLS code is unaudited. Don't use it for production work. The Blood maintainers don't accept outside pull requests, only issues. bloodcn is pinned to Blood **0.0.23**.
@@ -45,7 +45,7 @@ Blood advertises fast, small, allocation-free, testable native UI. bloodcn check
 
 | Claim | Measured here |
 | --- | --- |
-| Small binaries | Full gallery (all 61 components, 16 themes): **1.89 MB**. Minimal example app: **1.47 MB**. The same gallery as WebAssembly: **1.36 MB** (about 0.46 MB gzipped). |
+| Small binaries | Full gallery (all 61 components, 16 themes): **1.89 MB**. Minimal example app: **1.47 MB**. The same gallery as WebAssembly: **1.37 MB** (about 0.46 MB gzipped). |
 | Fast frames | Headless Metal frame submit of about **1 ms** p50 for a full gallery page at 2x scale (Apple Silicon). |
 | Zero-allocation frames | A test rebuilds every gallery page, light and dark, and asserts **0 heap allocations** per warm frame. |
 | Headless testability | Clicks, keys, focus and dismissal are tested without a window or GPU, using `ui.Scene` and `ui.FakeShell`. |

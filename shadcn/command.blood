@@ -109,10 +109,11 @@ priv fn prev_group(query: str, items: [CommandItem], i: u64) -> str {
 /// `<CommandDialog>`: a [[command]] in a dialog.
 pub fn command_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, open: bool, placeholder: str, query: str, items: [CommandItem], highlighted: u64, t: Theme, on_close: Msg, on_query: (move str) -> Msg, on_nav: i64 -> Msg, pick: u64 -> Msg) {
     if !open { return }
+    let width = fit_window(v, 512.0, 32.0)
     overlay(mut v, key, true, on_close) { mut v =>
         v.col("center", ui.Box { w: .Fill, h: .Fill, align: .Center, pad: ui.Insets { left: 0.0, top: 96.0, right: 0.0, bottom: 0.0 } }) { mut v =>
             let st = v.style(ui.Style { overlay: true, blocks_input: true, border_w: 1.0, border: .Some(t.border), radius: t.radius_lg(), corners: .Rounded, shadow_blur: 24.0, shadow_dy: 8.0, shadow_alpha: if t.dark { 0.5 } else { 0.15 }, clip_children: true, fade_enter: true })
-            v.col("content", ui.Box { style: st, w: .Fixed { pt: 512.0 } }) { mut v =>
+            v.col("content", ui.Box { style: st, w: .Fixed { pt: width } }) { mut v =>
                 v.describe_dialog()
                 v.key(.Escape, ui.Mods {}, on_close.clone())
                 command(mut v, "command", placeholder, query, items, highlighted, 300.0, t, on_query, on_nav, pick)

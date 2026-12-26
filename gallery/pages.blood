@@ -38,14 +38,18 @@ pub const TAGS: [str; 12] = ["v1.2.0-beta.50", "v1.2.0-beta.49", "v1.2.0-beta.48
 
 pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "shadcn/ui for Blood", "Beautifully designed components, rebuilt natively for Blood: one binary, no DOM, no runtime, tested headless.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "buttons", "Button", "Six variants, eight sizes.", t) { mut v =>
                 v.col("rows", ui.Box { gap: 12.0 }) { mut v =>
-                    v.row("variants", ui.Box { gap: 8.0 }) { mut v =>
-                        shadcn.button(mut v, "default", "Button", shadcn.ButtonProps {}, t, .Click)
-                        shadcn.button(mut v, "secondary", "Secondary", shadcn.ButtonProps { variant: .Secondary }, t, .Click)
-                        shadcn.button(mut v, "destructive", "Destructive", shadcn.ButtonProps { variant: .Destructive }, t, .Click)
+                    flow(mut v, "variants", 3, 2) { mut v, i =>
+                        if i == 0 {
+                            shadcn.button(mut v, "default", "Button", shadcn.ButtonProps {}, t, .Click)
+                        } else if i == 1 {
+                            shadcn.button(mut v, "secondary", "Secondary", shadcn.ButtonProps { variant: .Secondary }, t, .Click)
+                        } else {
+                            shadcn.button(mut v, "destructive", "Destructive", shadcn.ButtonProps { variant: .Destructive }, t, .Click)
+                        }
                     }
                     v.row("variants2", ui.Box { gap: 8.0 }) { mut v =>
                         shadcn.button(mut v, "outline", "Outline", shadcn.ButtonProps { variant: .Outline }, t, .Click)
@@ -57,20 +61,30 @@ pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                         shadcn.button(mut v, "sm", "Small", shadcn.ButtonProps { variant: .Outline, size: .Sm }, t, .Click)
                         shadcn.button(mut v, "lg", "Large", shadcn.ButtonProps { variant: .Outline, size: .Lg }, t, .Click)
                     }
-                    v.row("icons", ui.Box { gap: 8.0, align: .Center }) { mut v =>
-                        shadcn.button(mut v, "mail", "Login with Email", shadcn.ButtonProps { icon: "envelope" }, t, .Click)
-                        shadcn.button(mut v, "up", "Upload", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "arrow.up" }, t, .Click)
-                        shadcn.button(mut v, "wait", "Please wait", shadcn.ButtonProps { variant: .Secondary, disabled: true }, t, .Nop)
+                    flow(mut v, "icons", 3, 2) { mut v, i =>
+                        if i == 0 {
+                            shadcn.button(mut v, "mail", "Login with Email", shadcn.ButtonProps { icon: "envelope" }, t, .Click)
+                        } else if i == 1 {
+                            shadcn.button(mut v, "up", "Upload", shadcn.ButtonProps { variant: .Outline, size: .Icon, icon: "arrow.up" }, t, .Click)
+                        } else {
+                            shadcn.button(mut v, "wait", "Please wait", shadcn.ButtonProps { variant: .Secondary, disabled: true }, t, .Nop)
+                        }
                     }
                 }
             }
             demo(mut v, "badges", "Badge", "Status labels.", t) { mut v =>
-                v.row("row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
-                    shadcn.badge(mut v, "default", "Badge", .Default, t)
-                    shadcn.badge(mut v, "secondary", "Secondary", .Secondary, t)
-                    shadcn.badge(mut v, "destructive", "Destructive", .Destructive, t)
-                    shadcn.badge(mut v, "outline", "Outline", .Outline, t)
-                    shadcn.badge_icon(mut v, "verified", "Verified", "checkmark.seal.fill", .Secondary, t)
+                flow(mut v, "row", 5, 3) { mut v, i =>
+                    if i == 0 {
+                        shadcn.badge(mut v, "default", "Badge", .Default, t)
+                    } else if i == 1 {
+                        shadcn.badge(mut v, "secondary", "Secondary", .Secondary, t)
+                    } else if i == 2 {
+                        shadcn.badge(mut v, "destructive", "Destructive", .Destructive, t)
+                    } else if i == 3 {
+                        shadcn.badge(mut v, "outline", "Outline", .Outline, t)
+                    } else {
+                        shadcn.badge_icon(mut v, "verified", "Verified", "checkmark.seal.fill", .Secondary, t)
+                    }
                 }
             }
             demo(mut v, "kbd", "Kbd", "Keyboard input.", t) { mut v =>
@@ -123,7 +137,7 @@ pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                     shadcn.p(mut v, "p", "Once upon a time, in a far-off land, there was a very lazy king who spent all day lounging on his throne.", t)
                     shadcn.blockquote(mut v, "quote", "\"After all,\" he said, \"everyone enjoys a good joke, so it's only fair that they should pay for the privilege.\"", t)
                     v.row("code", ui.Box { gap: 6.0, align: .Center }) { mut v =>
-                        shadcn.small(mut v, "lead", "Install with", t)
+                        if !shadcn.below(v, shadcn.SM) { shadcn.small(mut v, "lead", "Install with", t) }
                         shadcn.inline_code(mut v, "cmd", "blood pkg add shadcn", t)
                     }
                 }
@@ -160,9 +174,12 @@ pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 }
             }
             shadcn.empty(mut v, "empty", "folder", "No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", true, t) { mut v =>
-                v.row("actions", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
-                    shadcn.button(mut v, "create", "Create Project", shadcn.ButtonProps {}, t, .Click)
-                    shadcn.button(mut v, "import", "Import Project", shadcn.ButtonProps { variant: .Outline }, t, .Click)
+                flow(mut v, "actions", 2, 1) { mut v, i =>
+                    if i == 0 {
+                        shadcn.button(mut v, "create", "Create Project", shadcn.ButtonProps {}, t, .Click)
+                    } else {
+                        shadcn.button(mut v, "import", "Import Project", shadcn.ButtonProps { variant: .Outline }, t, .Click)
+                    }
                 }
             }
         }
@@ -173,7 +190,7 @@ pub fn page_overview(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 
 pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Forms", "Inputs, choices and fields. Every control is keyboard reachable and described for assistive tech.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "fieldset", "Field", "Labels, descriptions and errors.", t) { mut v =>
                 shadcn.field_set(mut v, "set", "Payment Method", "All transactions are secure and encrypted", t) { mut v =>
@@ -239,10 +256,14 @@ pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             }
             demo(mut v, "toggles", "Toggle, Toggle Group", "", t) { mut v =>
                 v.col("body", ui.Box { gap: 12.0 }) { mut v =>
-                    v.row("singles", ui.Box { gap: 8.0 }) { mut v =>
-                        shadcn.toggle(mut v, "bold", "Bold", bit(s.pressed, 0), shadcn.ToggleProps { icon: "bold" }, t, .Press(0))
-                        shadcn.toggle(mut v, "italic", "Italic", bit(s.pressed, 1), shadcn.ToggleProps { icon: "italic", variant: .Outline }, t, .Press(1))
-                        shadcn.toggle(mut v, "under", "Underline", bit(s.pressed, 2), shadcn.ToggleProps { icon: "underline" }, t, .Press(2))
+                    flow(mut v, "singles", 3, 2) { mut v, i =>
+                        if i == 0 {
+                            shadcn.toggle(mut v, "bold", "Bold", bit(s.pressed, 0), shadcn.ToggleProps { icon: "bold" }, t, .Press(0))
+                        } else if i == 1 {
+                            shadcn.toggle(mut v, "italic", "Italic", bit(s.pressed, 1), shadcn.ToggleProps { icon: "italic", variant: .Outline }, t, .Press(1))
+                        } else {
+                            shadcn.toggle(mut v, "under", "Underline", bit(s.pressed, 2), shadcn.ToggleProps { icon: "underline" }, t, .Press(2))
+                        }
                     }
                     let syms: [str; 3] = ["text.alignleft", "text.aligncenter", "text.alignright"]
                     let labels: [str; 3] = ["Align left", "Align center", "Align right"]
@@ -257,7 +278,7 @@ pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 }
             }
             demo(mut v, "combobox", "Combobox", "Searchable select built on Command.", t) { mut v =>
-                shadcn.combobox(mut v, "framework", "Select framework...", FRAMEWORKS, s.framework, s.open == COMBO, s.query, s.hl, 220.0, t, .Open(COMBO), set_query, { d => .Nav(d) }, { i => .Framework(i) })
+                shadcn.combobox(mut v, "framework", "Select framework...", FRAMEWORKS, s.framework, s.open == COMBO, s.query, s.hl, fit(v, 220.0), t, .Open(COMBO), set_query, { d => .Nav(d) }, { i => .Framework(i) })
             }
             demo(mut v, "otp", "Input OTP", "One-time codes.", t) { mut v =>
                 v.col("body", ui.Box { gap: 8.0 }) { mut v =>
@@ -293,10 +314,10 @@ pub fn page_forms(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 
 pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Overlays", "Popovers, menus, dialogs and toasts. Escape and outside clicks dismiss, like Radix.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "popover", "Popover", "", t) { mut v =>
-                shadcn.popover(mut v, "dims", s.open == POPOVER, shadcn.Float { align: .Start }, .Close, t, { mut v =>
+                shadcn.popover(mut v, "dims", s.open == POPOVER, shadcn.Float { align: .Start, width: fit(v, 288.0) }, .Close, t, { mut v =>
                     shadcn.button(mut v, "trigger", "Open popover", shadcn.ButtonProps { variant: .Outline }, t, .Open(POPOVER))
                 }, { mut v =>
                     shadcn.popover_header(mut v, "head", "Dimensions", "Set the dimensions for the layer.", t)
@@ -349,9 +370,11 @@ pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             }
         } else if c == 1 {
             demo(mut v, "context", "Context Menu", "Right-click (or control-click) the area.", t) { mut v =>
-                shadcn.context_menu(mut v, "ctx", s.ctx, 208.0, .Close, t, { x, y => .Ctx(x, y) }, { mut v =>
+                // On a phone, keep the menu inside the area rather than running off the window.
+                let at = if shadcn.below(v, shadcn.SM) { shadcn.ContextMenuState { x: std.num.min(s.ctx.x, fit(v, 300.0) - 208.0), ..s.ctx } } else { s.ctx }
+                shadcn.context_menu(mut v, "ctx", at, 208.0, .Close, t, { x, y => .Ctx(x, y) }, { mut v =>
                     let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_md(), corners: .Rounded })
-                    v.row("area", ui.Box { style: st, w: .Fixed { pt: 300.0 }, h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
+                    v.row("area", ui.Box { style: st, w: .Fixed { pt: fit(v, 300.0) }, h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
                         shadcn.text(mut v, "hint", "Right click here", t, 14.0, ui.FACE_REGULAR, t.foreground)
                     }
                 }, { mut v =>
@@ -386,11 +409,16 @@ pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 }
             }
             demo(mut v, "sonner", "Sonner", "Toasts stack in the corner and expire.", t) { mut v =>
-                v.row("row", ui.Box { gap: 8.0 }) { mut v =>
-                    shadcn.button(mut v, "event", "Show Toast", shadcn.ButtonProps { variant: .Outline }, t, .Toast(0))
-                    shadcn.button(mut v, "info", "Info", shadcn.ButtonProps { variant: .Outline }, t, .Toast(1))
-                    shadcn.button(mut v, "warn", "Warning", shadcn.ButtonProps { variant: .Outline }, t, .Toast(2))
-                    shadcn.button(mut v, "err", "Error", shadcn.ButtonProps { variant: .Outline }, t, .Toast(3))
+                flow(mut v, "row", 4, 2) { mut v, i =>
+                    if i == 0 {
+                        shadcn.button(mut v, "event", "Show Toast", shadcn.ButtonProps { variant: .Outline }, t, .Toast(0))
+                    } else if i == 1 {
+                        shadcn.button(mut v, "info", "Info", shadcn.ButtonProps { variant: .Outline }, t, .Toast(1))
+                    } else if i == 2 {
+                        shadcn.button(mut v, "warn", "Warning", shadcn.ButtonProps { variant: .Outline }, t, .Toast(2))
+                    } else {
+                        shadcn.button(mut v, "err", "Error", shadcn.ButtonProps { variant: .Outline }, t, .Toast(3))
+                    }
                 }
             }
         } else {
@@ -417,7 +445,7 @@ pub fn page_overlays(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 
 pub fn page_navigation(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Navigation", "Tabs, disclosure and wayfinding.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "tabs", "Tabs", "", t) { mut v =>
                 let labels: [str; 2] = ["Account", "Password"]
@@ -477,7 +505,8 @@ pub fn page_navigation(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
         } else {
             demo(mut v, "breadcrumb", "Breadcrumb", "", t) { mut v =>
                 let crumbs: [str; 4] = ["Home", "...", "Components", "Breadcrumb"]
-                shadcn.breadcrumb(mut v, "crumbs", crumbs, t, { i => .Crumb(i) })
+                let from: u64 = if shadcn.below(v, shadcn.SM) { 1 } else { 0 }
+                shadcn.breadcrumb(mut v, "crumbs", crumbs[from..4], t, { i => .Crumb(i + from) })
             }
             demo(mut v, "pagination", "Pagination", "", t) { mut v =>
                 shadcn.pagination(mut v, "pager", s.pager, 10, t, { p => .GoPage(p) })
@@ -520,7 +549,7 @@ priv fn repo(mut v: ui.View<Msg>, key: str, name: str, t: shadcn.Theme) {
 
 pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Data display", "Tables, charts, calendars and scrolling content.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "table", "Table", "Click a row to select it.", t) { mut v =>
                 let headers: [str; 3] = ["Invoice", "Status", "Amount"]
@@ -558,7 +587,7 @@ pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             }
             demo(mut v, "area", "Area Chart", "Visitors for the last 6 months", t) { mut v =>
                 let colors = [t.chart_1, t.chart_3]
-                shadcn.line_chart(mut v, "chart", MONTHS6, colors, DESKTOP_MOBILE, 320.0, 160.0, true, t)
+                shadcn.line_chart(mut v, "chart", MONTHS6, colors, DESKTOP_MOBILE, fit(v, 320.0), 160.0, true, t)
             }
             demo(mut v, "resizable", "Resizable", "Drag the handle.", t) { mut v =>
                 shadcn.resizable(mut v, "split", s.split, false, 160.0, t, { ev => .Some(.Resize(ev)) }, { mut v =>
@@ -573,7 +602,7 @@ pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             }
             demo(mut v, "carousel", "Carousel", "", t) { mut v =>
                 v.row("center", ui.Box { justify: .Center }) { mut v =>
-                    shadcn.carousel(mut v, "slides", s.slide, 5, 200.0, 200.0, t, { i => .Slide(i) }) { mut v, i =>
+                    shadcn.carousel(mut v, "slides", s.slide, 5, fit(v, 296.0) - 96.0, 200.0, t, { i => .Slide(i) }) { mut v, i =>
                         shadcn.card(mut v, "slide", t) { mut v =>
                             v.col("n", ui.Box { h: .Fixed { pt: 150.0 }, align: .Center, justify: .Center }) { mut v =>
                                 let f = v.style(ui.Style { font: t.font(36.0, ui.FACE_SEMIBOLD), color: .Some(t.card_foreground) })
@@ -584,7 +613,7 @@ pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
                 }
             }
             demo(mut v, "aspect", "Aspect Ratio", "16 / 9", t) { mut v =>
-                shadcn.aspect_ratio(mut v, "frame", 16.0 / 9.0, 300.0) { mut v =>
+                shadcn.aspect_ratio(mut v, "frame", 16.0 / 9.0, fit(v, 300.0)) { mut v =>
                     let st = v.style(ui.Style { bg: .Some(t.muted), radius: t.radius_lg(), corners: .Rounded })
                     v.col("img", ui.Box { style: st, w: .Fill, h: .Fill, align: .Center, justify: .Center }) { mut v =>
                         shadcn.icon(mut v, "photo", "photo", 32.0, t.muted_foreground)
@@ -599,7 +628,7 @@ pub fn page_data(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 
 pub fn page_chat(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Chat", "Message, Bubble, Marker, Attachment and Message Scroller: the conversation kit.", t)
-    columns(mut v, "cols") { mut v, c =>
+    columns(mut v, "cols", s) { mut v, c =>
         if c == 0 {
             demo(mut v, "conversation", "Message Scroller", "", t) { mut v =>
                 shadcn.message_scroller(mut v, "scroller", 460.0) { mut v =>
@@ -652,7 +681,10 @@ pub fn page_chat(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 pub fn page_themes(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     page_title(mut v, "Themes", "Every shadcn base color, plus Blood: an homage in the language's own crimson, ink and paper.", t)
     let cols = [ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }, ui.GridTrack.Fr { n: 1.0 }]
-    v.grid("swatches", ui.Box { gap: 16.0 }, cols) { mut v =>
+    // `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, by the width a swatch needs for its buttons.
+    let w = content_w(v, s)
+    let n: u64 = if w < 560.0 { 1 } else if w < 1120.0 { 2 } else { 4 }
+    v.grid("swatches", ui.Box { gap: 16.0 }, cols[0..n]) { mut v =>
         for i in 0..BASES.len() {
             let th = shadcn.theme(base_of(i), s.dark).with_accent(accent_of(s.accent))
             v.col_ix(i, ui.Box {}) { mut v => swatch(mut v, i, th, s.base == i) }
@@ -706,8 +738,10 @@ pub fn modals(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
             }
         }
         shadcn.dialog_footer(mut v, "footer") { mut v =>
-            shadcn.button(mut v, "cancel", "Cancel", shadcn.ButtonProps { variant: .Outline }, t, .Close)
-            shadcn.button(mut v, "save", "Save changes", shadcn.ButtonProps {}, t, .Close)
+            let stacked = shadcn.below(v, shadcn.SM)
+            if !stacked { shadcn.button(mut v, "cancel", "Cancel", shadcn.ButtonProps { variant: .Outline }, t, .Close) }
+            shadcn.button(mut v, "save", "Save changes", shadcn.ButtonProps { full: stacked }, t, .Close)
+            if stacked { shadcn.button(mut v, "cancel", "Cancel", shadcn.ButtonProps { variant: .Outline, full: true }, t, .Close) }
         }
     }
     shadcn.alert_dialog(mut v, "alert", s.open == ALERT, t, .Close) { mut v =>

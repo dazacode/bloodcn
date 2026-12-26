@@ -1120,8 +1120,65 @@ export async function start(opts = {}) {
       releasePointer()
       send(ev.cancel)
     }
+    // bloodcn: finger scrolling. Blood's host scrolls from wheel events only, so a touch that moves
+    // mostly vertically cancels the press and becomes EV_SCROLL, with a fling when it lifts.
+    // Horizontal drags stay pointer drags, for sliders and resize handles.
+    const PAN_SLOP = 8
+    let pan = null
+    let fling = 0
+    const stopFling = () => { if (fling) cancelAnimationFrame(fling); fling = 0 }
+    cleanups.push(stopFling)
+    const panBy = (at, dy) => { if (dy) dispatchScroll(at, 0, clampI32(dy * 16)) }
+    const panStart = e => {
+      stopFling()
+      if (e.pointerType !== 'touch' || !e.isPrimary) return
+      pan = { id: e.pointerId, at: readPoint(e), x: e.clientX, y: e.clientY, last: e.clientY, t: e.timeStamp, v: 0, on: false }
+    }
+    const panMove = e => {
+      if (!pan || e.pointerId !== pan.id) return false
+      if (!pan.on) {
+        const dx = Math.abs(e.clientX - pan.x), dy = Math.abs(e.clientY - pan.y)
+        if (Math.max(dx, dy) < PAN_SLOP) return true
+        if (dx > dy || !pan.at) { pan = null; return false }
+        pan.on = true
+        if (pointer !== null) { releasePointer(); send(ev.cancel) }
+        // Hold the pointer on the surface: the control under the finger may leave the DOM as it scrolls.
+        try { surface.setPointerCapture?.(e.pointerId) } catch {}
+      }
+      const dy = e.clientY - pan.last
+      const dt = Math.max(e.timeStamp - pan.t, 1)
+      pan.v = 0.7 * (dy / dt) + 0.3 * pan.v
+      pan.last = e.clientY
+      pan.t = e.timeStamp
+      panBy(pan.at, dy)
+      return true
+    }
+    const panEnd = e => {
+      if (!pan || e.pointerId !== pan.id) return false
+      const { on, at, t } = pan
+      let v = e.type === 'pointerup' && e.timeStamp - t < 60 ? pan.v : 0
+      pan = null
+      if (!on) return false
+      // Leave no control hovered where the finger was.
+      const settle = () => { fling = 0; if (!tornDown && !ui.dead) send(ev.move, 0, -16, -16) }
+      let prev = performance.now()
+      const step = now => {
+        const dt = Math.min(now - prev, 32)
+        prev = now
+        v *= Math.exp(-dt / 325)
+        if (tornDown || ui.dead) return
+        if (Math.abs(v) < 0.02) return settle()
+        panBy(at, v * dt)
+        fling = requestAnimationFrame(step)
+      }
+      fling = requestAnimationFrame(step)
+      return true
+    }
+    listen(window, 'pointerup', panEnd, { capture: true })
+    listen(window, 'pointercancel', panEnd, { capture: true })
     listen(surface, 'pointerdown', e => {
       if (tornDown) return
+      panStart(e)
       lastInputWasPointer = true
       access.classList.add('pointer-focus')
       accessOverlay.classList.add('pointer-focus')
@@ -1159,6 +1216,7 @@ export async function start(opts = {}) {
       }
     })
     listen(surface, 'pointermove', e => {
+      if (panMove(e)) return
       if (isInputElement(e.target)) return
       if (e.isPrimary && (pointer === null || e.pointerId === pointer)) point(ev.move, e)
     })

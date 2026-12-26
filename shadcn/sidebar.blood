@@ -5,6 +5,25 @@ namespace shadcn
 /// `--sidebar-width` (16rem) and `--sidebar-width-icon` (3rem).
 pub const SIDEBAR_WIDTH: f32 = 256.0
 pub const SIDEBAR_WIDTH_ICON: f32 = 48.0
+/// `--sidebar-width` on mobile (18rem).
+pub const SIDEBAR_WIDTH_MOBILE: f32 = 288.0
+
+/// `<Sidebar>` below `md`: hidden until `open`, then a sheet over the page. When [[is_mobile]],
+/// draw this as the last child of your root `v.stack` instead of [[sidebar]] beside the content.
+pub fn sidebar_mobile<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, open: bool, t: Theme, on_close: Msg, body: |mut ui.View<Msg>| -> ()) {
+    if !open { return }
+    let w = fit_window(v, SIDEBAR_WIDTH_MOBILE, 48.0)
+    overlay(mut v, key, true, on_close) { mut v =>
+        v.row("edge", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            let st = v.style(ui.Style { overlay: true, blocks_input: true, bg: .Some(t.sidebar), color: .Some(t.sidebar_foreground), border_w: 1.0, border: .Some(t.sidebar_border), fade_enter: true, fade_exit: true, clip_children: true })
+            v.col("panel", ui.Box { style: st, w: .Fixed { pt: w }, h: .Fill }) { mut v =>
+                v.describe_dialog()
+                v.key(.Escape, ui.Mods {}, on_close.clone())
+                body(mut v)
+            }
+        }
+    }
+}
 
 /// `<Sidebar collapsible="icon">`: full width when `expanded`, an icon rail otherwise. Width
 /// changes spring.

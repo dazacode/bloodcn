@@ -14,6 +14,8 @@ pub struct ToggleProps {
     pub disabled: bool = false
     pub icon: str = ""
     pub group: GroupPos = .Alone
+    /// Draw only the icon; the label stays the accessible name.
+    pub icon_only: bool = false
 }
 
 /// `<Toggle pressed>`: a two-state button; `bg-accent` while pressed.
@@ -40,7 +42,7 @@ pub fn toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, pressed: bool, pro
         v.describe_switch(pressed)
         if props.icon != "" {
             icon(mut v, "icon", props.icon, 16.0, fg)
-            if label != "" { text(mut v, "label", label, t, 14.0, ui.FACE_MEDIUM, fg) } else { v.describe(0u8, "") }
+            if props.icon_only { v.describe(0u8, label) } else if label != "" { text(mut v, "label", label, t, 14.0, ui.FACE_MEDIUM, fg) } else { v.describe(0u8, "") }
         } else {
             text(mut v, "label", label, t, 14.0, ui.FACE_MEDIUM, fg)
         }
@@ -52,6 +54,7 @@ pub fn toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, pressed: bool, pro
 /// `outline` joins them into one bordered strip (`variant="outline" spacing={0}`).
 pub fn toggle_group<Msg>(mut v: ui.View<Msg>, key: str, symbols: [str], labels: [str], pressed_mask: u64, outline: bool, t: Theme, pick: u64 -> Msg) {
     let n = std.num.max(symbols.len(), labels.len())
+    let small = below(v, SM)
     v.row(key, ui.Box { w: .Hug, gap: if outline { 0.0 } else { 4.0 }, align: .Center }) { mut v =>
         for i in 0..n {
             let on = (pressed_mask >> i) & 1 == 1
@@ -61,6 +64,7 @@ pub fn toggle_group<Msg>(mut v: ui.View<Msg>, key: str, symbols: [str], labels: 
                 toggle(mut v, "item", lab, on, ToggleProps {
                     variant: if outline { .Outline } else { .Default }
                     icon: sym.clone()
+                    icon_only: small
                     group: if outline { group_pos(i, n, false) } else { .Alone }
                 }, t, pick(i))
             }

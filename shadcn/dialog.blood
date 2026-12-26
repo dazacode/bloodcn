@@ -32,6 +32,8 @@ pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str
 }
 
 priv fn modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, width: f32, dismissable: bool, close_x: bool, t: Theme, on_close: Msg, body: |mut ui.View<Msg>| -> ()) {
+    // `w-full max-w-[calc(100%-2rem)] sm:max-w-lg`
+    let width = fit_window(v, width, 32.0)
     overlay(mut v, key, dismissable, on_close) { mut v =>
         v.col("center", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center }) { mut v =>
             let st = v.style(ui.Style {
@@ -70,26 +72,38 @@ priv fn modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, widt
     }
 }
 
-/// `<DialogHeader>`: `<DialogTitle>` (`text-lg font-semibold`) and `<DialogDescription>`.
+/// `<DialogHeader>`: `<DialogTitle>` (`text-lg font-semibold`) and `<DialogDescription>`,
+/// `text-center sm:text-left`.
 pub fn dialog_header<Msg>(mut v: ui.View<Msg>, key: str, title: str, description: str, t: Theme) {
+    let align: Option<ui.TextAlign> = if below(v, SM) { .Some(.Center) } else { .None }
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
-        let tst = v.style(ui.Style { font: t.font(18.0, ui.FACE_SEMIBOLD), color: .Some(t.foreground) })
+        let tst = v.style(ui.Style { font: t.font(18.0, ui.FACE_SEMIBOLD), color: .Some(t.foreground), text_align: align })
         v.text_box("title", title, .Fill, .Hug, tst)
         v.describe_heading()
-        if description != "" { para(mut v, "description", description, t, 14.0, ui.FACE_REGULAR, t.muted_foreground) }
+        if description != "" {
+            let dst = v.style(ui.Style { font: t.font(14.0, ui.FACE_REGULAR), color: .Some(t.muted_foreground), text_align: align })
+            v.text_box("description", description, .Fill, .Hug, dst)
+        }
     }
 }
 
-/// `<DialogFooter>`: `flex justify-end gap-2`.
+/// `<DialogFooter>`: `flex-col-reverse gap-2 sm:flex-row sm:justify-end`. Layout can't reverse
+/// what `body` draws, so below `sm` draw the main action first, with `full: true`.
 pub fn dialog_footer<Msg>(mut v: ui.View<Msg>, key: str, body: (mut ui.View<Msg>) -> ()) {
-    v.row(key, ui.Box { gap: 8.0, justify: .End, align: .Center }) { mut v => body(mut v) }
+    if below(v, SM) {
+        v.col(key, ui.Box { gap: 8.0 }) { mut v => body(mut v) }
+    } else {
+        v.row(key, ui.Box { gap: 8.0, justify: .End, align: .Center }) { mut v => body(mut v) }
+    }
 }
 
 /// `<AlertDialogFooter>` with `<AlertDialogCancel>` (outline) and `<AlertDialogAction>`.
 pub fn alert_dialog_footer<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, cancel: str, action: str, destructive: bool, t: Theme, on_cancel: Msg, on_action: Msg) {
+    let stacked = below(v, SM)
     dialog_footer(mut v, key) { mut v =>
-        button(mut v, "cancel", cancel, ButtonProps { variant: .Outline }, t, on_cancel.clone())
-        button(mut v, "action", action, ButtonProps { variant: if destructive { .Destructive } else { .Default } }, t, on_action.clone())
+        if !stacked { button(mut v, "cancel", cancel, ButtonProps { variant: .Outline }, t, on_cancel.clone()) }
+        button(mut v, "action", action, ButtonProps { variant: if destructive { .Destructive } else { .Default }, full: stacked }, t, on_action.clone())
+        if stacked { button(mut v, "cancel", cancel, ButtonProps { variant: .Outline, full: true }, t, on_cancel.clone()) }
     }
 }
 
@@ -108,6 +122,8 @@ pub fn sheet<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, open:
 
 priv fn sheet_panel<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, side: Side, size: f32, t: Theme, on_close: Msg, body: |mut ui.View<Msg>| -> ()) {
     let vertical = side is .Left | .Right
+    // `w-3/4 sm:max-w-sm`
+    let size = std.num.min(size, v.vp().w * 0.75)
     let st = v.style(ui.Style {
         overlay: true
         blocks_input: true

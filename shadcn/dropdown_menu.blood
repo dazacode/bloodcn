@@ -62,11 +62,13 @@ pub fn menubar<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, lab
         shadow_dy: 1.0
         shadow_alpha: if t.dark { 0.0 } else { 0.05 }
     })
+    // On a phone the right half's menus open leftwards, to stay in the window.
+    let small = below(v, SM)
     v.row(key, ui.Box { style: st, w: .Hug, h: .Fixed { pt: 36.0 }, gap: 4.0, align: .Center }) { mut v =>
         for i in 0..labels.len() {
             let is_open = open is .Some(o) && o == i
             v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
-                floating(mut v, "menu", is_open, Float { side: .Bottom, align: .Start, offset: 8.0, width: 192.0 }, on_close, { mut v =>
+                floating(mut v, "menu", is_open, Float { side: .Bottom, align: if small && i * 2 >= labels.len() { .End } else { .Start }, offset: 8.0, width: 192.0 }, on_close, { mut v =>
                     let tst = v.style(ui.Style {
                         bg: .Some(if is_open { t.accent } else { ui.Color.clear() })
                         hover_bg: .Some(t.accent)

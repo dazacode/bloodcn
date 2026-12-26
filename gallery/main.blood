@@ -18,6 +18,7 @@ pub const SELECT: u64 = 9
 pub const NATIVE: u64 = 10
 pub const BASE_SELECT: u64 = 11
 pub const ACCENT_SELECT: u64 = 12
+pub const SIDEBAR: u64 = 13
 pub const MENUBAR: u64 = 20
 pub const NAVMENU: u64 = 30
 
@@ -241,11 +242,14 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
     v.stack("root", ui.Box { style: root, w: .Fill, h: .Fill }) { mut v =>
         v.key(.Char { ch: 107u32 }, ui.Mods { cmd: true }, .Open(COMMAND))
         v.row("shell", ui.Box { w: .Fill, h: .Fill }) { mut v =>
-            nav_sidebar(mut v, s, t)
+            if !shadcn.is_mobile(v) {
+                shadcn.sidebar(mut v, "sidebar", s.sidebar, t) { mut v => nav_sidebar(mut v, s, s.sidebar, t) }
+            }
             shadcn.sidebar_inset(mut v, "inset", t) { mut v =>
                 header(mut v, s, t)
-                let pad = v.style(ui.Style { pad: ui.Insets.all(24.0) })
-                v.scroll("page", ui.Box { style: pad, h: .Fill, gap: 24.0 }) { mut v =>
+                // Keyed by page, so each page opens at its top and keeps its own scroll position.
+                let pad = v.style(ui.Style { pad: ui.Insets.all(if shadcn.is_mobile(v) { 16.0 } else { 24.0 }) })
+                v.scroll(PAGES[s.page], ui.Box { style: pad, h: .Fill, gap: 24.0 }) { mut v =>
                     match s.page {
                         0 => page_overview(mut v, s, t)
                         1 => page_forms(mut v, s, t)
@@ -259,49 +263,50 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             }
         }
         // Portals: modal layers cover the whole window.
+        if shadcn.is_mobile(v) {
+            shadcn.sidebar_mobile(mut v, "sidebar_mobile", s.open == SIDEBAR, t, .Close) { mut v => nav_sidebar(mut v, s, true, t) }
+        }
         modals(mut v, s, t)
         shadcn.toaster(mut v, "toaster", s.toasts.items(), t, { id => .Dismiss(id) })
     }
 }
 
-priv fn nav_sidebar(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
-    shadcn.sidebar(mut v, "sidebar", s.sidebar, t) { mut v =>
-        shadcn.sidebar_header(mut v, "head") { mut v =>
-            v.row("brand", ui.Box { h: .Fixed { pt: 48.0 }, gap: 8.0, align: .Center }) { mut v =>
-                let logo = v.style(ui.Style { bg: .Some(t.sidebar_primary), radius: t.radius_md(), corners: .Rounded })
-                v.row("logo", ui.Box { style: logo, w: .Fixed { pt: 32.0 }, h: .Fixed { pt: 32.0 }, align: .Center, justify: .Center }) { mut v =>
-                    shadcn.icon(mut v, "drop", "drop.fill", 16.0, t.sidebar_primary_foreground)
-                }
-                if s.sidebar {
-                    v.col("name", ui.Box { gap: 2.0 }) { mut v =>
-                        shadcn.text(mut v, "title", "shadcn/ui", t, 14.0, ui.FACE_SEMIBOLD, t.sidebar_foreground)
-                        shadcn.text(mut v, "sub", "for Blood", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
-                    }
+priv fn nav_sidebar(mut v: ui.View<Msg>, s: State, expanded: bool, t: shadcn.Theme) {
+    shadcn.sidebar_header(mut v, "head") { mut v =>
+        v.row("brand", ui.Box { h: .Fixed { pt: 48.0 }, gap: 8.0, align: .Center }) { mut v =>
+            let logo = v.style(ui.Style { bg: .Some(t.sidebar_primary), radius: t.radius_md(), corners: .Rounded })
+            v.row("logo", ui.Box { style: logo, w: .Fixed { pt: 32.0 }, h: .Fixed { pt: 32.0 }, align: .Center, justify: .Center }) { mut v =>
+                shadcn.icon(mut v, "drop", "drop.fill", 16.0, t.sidebar_primary_foreground)
+            }
+            if expanded {
+                v.col("name", ui.Box { gap: 2.0 }) { mut v =>
+                    shadcn.text(mut v, "title", "shadcn/ui", t, 14.0, ui.FACE_SEMIBOLD, t.sidebar_foreground)
+                    shadcn.text(mut v, "sub", "for Blood", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
                 }
             }
         }
-        shadcn.sidebar_content(mut v, "content") { mut v =>
-            shadcn.sidebar_group(mut v, "components", "Components", s.sidebar, t) { mut v =>
-                for i in 0..PAGES.len() {
-                    v.col_ix(i, ui.Box {}) { mut v =>
-                        shadcn.sidebar_menu_button(mut v, "item", PAGE_ICONS[i], PAGES[i], "", s.page == i, s.sidebar, t, .Page(i))
-                    }
+    }
+    shadcn.sidebar_content(mut v, "content") { mut v =>
+        shadcn.sidebar_group(mut v, "components", "Components", expanded, t) { mut v =>
+            for i in 0..PAGES.len() {
+                v.col_ix(i, ui.Box {}) { mut v =>
+                    shadcn.sidebar_menu_button(mut v, "item", PAGE_ICONS[i], PAGES[i], "", s.page == i, expanded, t, .Page(i))
                 }
             }
-            shadcn.sidebar_separator(mut v, "sep", t)
-            shadcn.sidebar_group(mut v, "project", "Project", s.sidebar, t) { mut v =>
-                shadcn.sidebar_menu_button(mut v, "clicks", "cursorarrow.rays", "Clicks", "${s.clicks}", false, s.sidebar, t, .Click)
-                shadcn.sidebar_menu_button(mut v, "rtl", "arrow.left.arrow.right", "Right to left", if s.rtl { "on" } else { "" }, s.rtl, s.sidebar, t, .Rtl)
-            }
         }
-        shadcn.sidebar_header(mut v, "foot") { mut v =>
-            v.row("user", ui.Box { gap: 8.0, align: .Center }) { mut v =>
-                shadcn.avatar(mut v, "me", "BL", 32.0, t)
-                if s.sidebar {
-                    v.col("who", ui.Box { gap: 2.0 }) { mut v =>
-                        shadcn.text(mut v, "name", "blood", t, 14.0, ui.FACE_MEDIUM, t.sidebar_foreground)
-                        shadcn.text(mut v, "mail", "v0.0.23 · pre-alpha", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
-                    }
+        shadcn.sidebar_separator(mut v, "sep", t)
+        shadcn.sidebar_group(mut v, "project", "Project", expanded, t) { mut v =>
+            shadcn.sidebar_menu_button(mut v, "clicks", "cursorarrow.rays", "Clicks", "${s.clicks}", false, expanded, t, .Click)
+            shadcn.sidebar_menu_button(mut v, "rtl", "arrow.left.arrow.right", "Right to left", if s.rtl { "on" } else { "" }, s.rtl, expanded, t, .Rtl)
+        }
+    }
+    shadcn.sidebar_header(mut v, "foot") { mut v =>
+        v.row("user", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            shadcn.avatar(mut v, "me", "BL", 32.0, t)
+            if expanded {
+                v.col("who", ui.Box { gap: 2.0 }) { mut v =>
+                    shadcn.text(mut v, "name", "blood", t, 14.0, ui.FACE_MEDIUM, t.sidebar_foreground)
+                    shadcn.text(mut v, "mail", "v0.0.23 · pre-alpha", t, 12.0, ui.FACE_REGULAR, t.sidebar_foreground.scale_alpha(0.7))
                 }
             }
         }
@@ -311,19 +316,21 @@ priv fn nav_sidebar(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
 priv fn header(mut v: ui.View<Msg>, s: State, t: shadcn.Theme) {
     let st = v.style(ui.Style { pad: ui.Insets.xy(16.0, 0.0) })
     v.row("header", ui.Box { style: st, h: .Fixed { pt: 56.0 }, gap: 8.0, align: .Center }) { mut v =>
-        shadcn.sidebar_trigger(mut v, "trigger", t, .ToggleSidebar)
+        let mobile = shadcn.is_mobile(v)
+        shadcn.sidebar_trigger(mut v, "trigger", t, if mobile { .Open(SIDEBAR) } else { .ToggleSidebar })
         shadcn.separator_vertical(mut v, "sep", 16.0, t)
         v.row("crumbs", ui.Box { w: .Fill, align: .Center }) { mut v =>
+            // `hidden md:block` on the parent crumb, as in shadcn's sidebar blocks.
             let crumbs: [str; 2] = ["Gallery", PAGES[s.page]]
-            shadcn.breadcrumb(mut v, "crumbs", crumbs, t, { _ => .Page(0) })
+            shadcn.breadcrumb(mut v, "crumbs", if mobile { crumbs[1..2] } else { crumbs[0..2] }, t, { _ => .Page(0) })
         }
-        let narrow = v.vp().w < 760.0
+        let narrow = content_w(v, s) < 680.0
         if !narrow { shadcn.select(mut v, "base", "Base", BASES, .Some(s.base), s.open == BASE_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(BASE_SELECT), { i => .SetBase(i) })
         shadcn.select(mut v, "accent", "Accent", ACCENTS, .Some(s.accent), s.open == ACCENT_SELECT, shadcn.SelectProps { width: 120.0, size_sm: true }, t, .Open(ACCENT_SELECT), { i => .SetAccent(i) }) }
         shadcn.tooltip(mut v, "dark_tip", if s.dark { "Switch to light" } else { "Switch to dark" }, .Bottom, t) { mut v =>
             shadcn.button(mut v, "dark", "Toggle theme", shadcn.ButtonProps { variant: .Outline, size: .IconSm, icon: if s.dark { "sun.max" } else { "moon" } }, t, .ToggleDark)
         }
-        shadcn.button(mut v, "search", "Search…", shadcn.ButtonProps { variant: .Outline, size: .Sm, icon: "magnifyingglass" }, t, .Open(COMMAND))
+        shadcn.button(mut v, "search", "Search…", shadcn.ButtonProps { variant: .Outline, size: if mobile { .IconSm } else { .Sm }, icon: "magnifyingglass" }, t, .Open(COMMAND))
         if !narrow { shadcn.kbd(mut v, "k", "⌘K", t) }
     }
     shadcn.separator(mut v, "header_rule", t)
@@ -337,10 +344,31 @@ pub fn demo(mut v: ui.View<Msg>, key: str, title: str, description: str, t: shad
     }
 }
 
-/// Tiles in three equal columns on wide windows (`2xl:grid-cols-3`), two otherwise; in two
-/// columns the third column's tiles follow the second's.
-pub fn columns(mut v: ui.View<Msg>, key: str, body: |mut ui.View<Msg>, u64| -> ()) {
-    if v.vp().w < 760.0 {
+/// The width left for page content beside the sidebar.
+pub fn content_w(v: ui.View<Msg>, s: State) -> f32 {
+    if shadcn.is_mobile(v) { return v.vp().w - 32.0 }
+    v.vp().w - (if s.sidebar { shadcn.SIDEBAR_WIDTH } else { shadcn.SIDEBAR_WIDTH_ICON }) - 49.0
+}
+
+/// `width`, but no wider than the inside of a tile on a phone.
+pub fn fit(v: ui.View<Msg>, width: f32) -> f32 { shadcn.fit_window(v, width, 82.0) }
+
+/// `flex flex-wrap gap-2` for `n` items: one row, or rows of `per` below `sm`.
+pub fn flow(mut v: ui.View<Msg>, key: str, n: u64, per: u64, body: |mut ui.View<Msg>, u64| -> ()) {
+    let k = if shadcn.below(v, shadcn.SM) { per } else { n }
+    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+        for r in 0..((n + k - 1) / k) {
+            v.row_ix(r, ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                for i in (r * k)..std.num.min(r * k + k, n) { body(mut v, i) }
+            }
+        }
+    }
+}
+
+/// Tiles in three equal columns on wide windows (`2xl:grid-cols-3`), two when they fit, else one;
+/// in two columns the third column's tiles follow the second's.
+pub fn columns(mut v: ui.View<Msg>, key: str, s: State, body: |mut ui.View<Msg>, u64| -> ()) {
+    if content_w(v, s) < 880.0 {
         // Phones and narrow windows: one column, in reading order.
         v.col(key, ui.Box { gap: 16.0 }) { mut v =>
             for c in 0..3u64 { body(mut v, c) }

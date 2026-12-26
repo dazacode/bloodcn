@@ -29,6 +29,8 @@ pub fn input_frame(t: Theme, invalid: bool, disabled: bool) -> ui.Style {
 /// `<Input>`: a single-line text field. `label` is its accessible name; `send` turns each new
 /// value into a message. The caret, selection and undo history live in the engine.
 pub fn input<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, props: InputProps, t: Theme, send: (move str) -> Msg) {
+    // `text-base md:text-sm`: phones zoom the page in on smaller fields.
+    let font = t.font(if is_mobile(v) { 16.0 } else { 14.0 }, ui.FACE_REGULAR)
     v.stack(key, ui.Box { w: props.w, h: .Fixed { pt: props.h } }) { mut v =>
         let field_id = v.scope_id().child("field")
         let frame = v.style(ui.Style { focus_for: field_id, ..input_frame(t, props.invalid, props.disabled) })
@@ -42,8 +44,8 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, props: 
             bg: .Some(ui.Color.clear())
             color: .Some(if empty { t.muted_foreground } else { t.foreground })
             caret_ink: .Some(t.foreground)
-            font: t.font(14.0, ui.FACE_REGULAR)
+            font
         })
-        v.field("field", if empty { props.placeholder } else { label }, value, ui.FieldSpec { w: .Fill, h: .Fixed { pt: props.h }, font: .Some(t.font(14.0, ui.FACE_REGULAR)), style: fst }, send)
+        v.field("field", if empty { props.placeholder } else { label }, value, ui.FieldSpec { w: .Fill, h: .Fixed { pt: props.h }, font: .Some(font), style: fst }, send)
     }
 }
