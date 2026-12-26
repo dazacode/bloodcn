@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dazacode.github.io/bloodcn/sitemap.xml
