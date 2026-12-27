@@ -1,4 +1,6 @@
 .DS_Store
+# Blood package store and build cache
+.blood/
 # build outputs
 /gallery/gallery
 /example/example
