@@ -21,23 +21,13 @@ pub fn table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], cols: [ui.GridT
             let sel = selected is .Some(s) && s == r
             let st = v.style(ui.Style { bg: .Some(if sel { t.muted } else { ui.Color.clear() }), hover_bg: .Some(t.muted.scale_alpha(0.5)) })
             v.col_ix(r, ui.Box {}) { mut v =>
-                v.grid("row", ui.Box { style: st, align: .Center }, cols) { mut v =>
-                    for c in 0..cols.len() {
-                        let cst = v.style(ui.Style { pad: ui.Insets.all(8.0) })
-                        v.row_ix(c, ui.Box { style: cst, align: .Center }) { mut v => cell(mut v, r, c) }
-                    }
-                }
+                table_cells(mut v, "row", st, cols, r, cell)
                 if r + 1 < body_rows || has_footer { separator(mut v, "rule", t) }
             }
         }
         if has_footer && rows > 0 {
             let fst = v.style(ui.Style { bg: .Some(t.muted.scale_alpha(0.5)) })
-            v.grid("footer", ui.Box { style: fst, align: .Center }, cols) { mut v =>
-                for c in 0..cols.len() {
-                    let cst = v.style(ui.Style { pad: ui.Insets.all(8.0) })
-                    v.row_ix(c, ui.Box { style: cst, align: .Center }) { mut v => cell(mut v, rows - 1, c) }
-                }
-            }
+            table_cells(mut v, "footer", fst, cols, rows - 1, cell)
         }
         if caption != "" {
             let cap = v.style(ui.Style { pad: ui.Insets { left: 0.0, top: 16.0, right: 0.0, bottom: 0.0 } })
@@ -45,6 +35,17 @@ pub fn table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], cols: [ui.GridT
                 let cst = v.style(ui.Style { font: ui.Font.aligned(14.0, t.face(ui.FACE_REGULAR), .Center), color: .Some(t.muted_foreground) })
                 v.text_box("text", caption, .Fill, .Hug, cst)
             }
+        }
+    }
+}
+
+/// The cells of row `r`, side by side under `key`.
+fn table_cells<Msg>(mut v: ui.View<Msg>, key: str, st: ui.StyleId, cols: [ui.GridTrack], r: u64, cell: |mut ui.View<Msg>, u64, u64| -> ()) {
+    let count = cols.len()
+    v.grid(key, ui.Box { style: st, align: .Center }, cols) { mut v =>
+        for c in 0..count {
+            let cst = v.style(ui.Style { pad: ui.Insets.all(8.0) })
+            v.row_ix(c, ui.Box { style: cst, align: .Center }) { mut v => cell(mut v, r, c) }
         }
     }
 }
