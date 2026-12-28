@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest commit on `main` gets fixes. bloodcn is pinned to Blood 0.0.25, which is early pre-alpha: its ownership checker has known gaps and its cryptography and TLS are unaudited. Don't use it in production.
+Only the latest commit on `main` gets fixes. bloodcn is pinned to Blood 0.0.26, which is early pre-alpha: its ownership checker has known gaps and its cryptography and TLS are unaudited. Don't use it in production.
 
 ## Reporting a vulnerability
 

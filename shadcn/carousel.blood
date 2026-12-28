@@ -4,7 +4,7 @@ namespace shadcn
 
 /// `<Carousel>`: shows slide `index` of `count` (drawn by `slide(v, i)`) in a `width` x `height`
 /// viewport. `go(i)` asks for slide `i`.
-pub fn carousel<Msg>(mut v: ui.View<Msg>, key: str, index: u64, count: u64, width: f32, height: f32, t: Theme, go: u64 -> Msg, slide: |mut ui.View<Msg>, u64| -> ()) {
+pub fn carousel<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, index: u64, count: u64, width: f32, height: f32, t: Theme, go: u64 -> Msg, slide: |mut ui.View<Msg>, u64| -> ()) {
     let i = if count == 0 { 0 } else { std.num.min(index, count - 1) }
     v.row(key, ui.Box { w: .Hug, gap: 16.0, align: .Center }) { mut v =>
         button(mut v, "prev", "Previous slide", ButtonProps { variant: .Outline, size: .IconSm, icon: "arrow.left", disabled: i == 0, group: .Alone }, t, go(if i > 0 { i - 1 } else { 0 }))

@@ -1,0 +1,5 @@
+Package {
+    name: "bloodcn"
+    version: "0.1.0"
+    entry: "gallery.main"
+}

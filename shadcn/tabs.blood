@@ -50,7 +50,7 @@ pub fn tabs_list<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64,
 }
 
 /// `<Tabs>`: the list over the active panel, `flex flex-col gap-2`.
-pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, variant: TabsVariant, t: Theme, pick: u64 -> Msg, panel: |mut ui.View<Msg>, u64| -> ()) {
+pub fn tabs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, variant: TabsVariant, t: Theme, pick: u64 -> Msg, panel: |mut ui.View<Msg>, u64| -> ()) {
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
         tabs_list(mut v, "list", labels, active, variant, t, pick)
         v.col("content", ui.Box {}) { mut v => panel(mut v, active) }

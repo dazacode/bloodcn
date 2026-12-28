@@ -44,7 +44,7 @@ pub fn ResizableState.drag(mut s: ResizableState, ev: ui.DragEvent, vertical: bo
 
 /// `<ResizablePanelGroup>` of two panels split by a `<ResizableHandle withHandle>`. Dragging the
 /// handle sends `on_drag(ev)`; feed it to [[ResizableState.drag]].
-pub fn resizable<Msg>(mut v: ui.View<Msg>, key: str, s: ResizableState, vertical: bool, h: f32, t: Theme, on_drag: ui.DragEvent -> Option<Msg>, first: |mut ui.View<Msg>| -> (), second: |mut ui.View<Msg>| -> ()) {
+pub fn resizable<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: ResizableState, vertical: bool, h: f32, t: Theme, on_drag: ui.DragEvent -> Option<Msg>, first: |mut ui.View<Msg>| -> (), second: |mut ui.View<Msg>| -> ()) {
     let st = v.style(ui.Style { border_w: 1.0, border: .Some(t.border), radius: t.radius_lg(), corners: .Rounded, clip_children: true })
     if vertical {
         v.col(key, ui.Box { style: st, h: .Fixed { pt: h } }) { mut v =>
